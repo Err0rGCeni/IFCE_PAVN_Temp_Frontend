@@ -7,19 +7,25 @@
 
 import { useState, type ReactElement } from "react";
 
-import { Home } from "./pages/Home/Home";
-import { About } from "./pages/About/About";
-import { ApiStatus } from "./components/ApiStatus/ApiStatus";
-import { ToggleSwitch } from "./components/ToggleSwitch/ToggleSwitch";
+import { ApiStatus } from "./components/ApiStatus";
+import { ToggleSwitch } from "./components/ToggleSwitch";
 import { useTheme } from "./hooks/useTheme";
+import { About } from "./pages/About";
+import { Home } from "./pages/Home";
 
 import styles from "./App.module.css";
 
+/** Páginas disponíveis na navegação. */
 type Page = "home" | "about";
 
+/** Itens do menu, na ordem de exibição. */
+const NAV_ITEMS: ReadonlyArray<{ page: Page; label: string }> = [
+  { page: "home", label: "Início" },
+  { page: "about", label: "Sobre" },
+];
+
 /**
- * Raiz da aplicação. Gerencia o tema global, barra de navegação
- * e alternância entre páginas.
+ * Raiz da aplicação. Gerencia o tema, a navegação e a página exibida.
  *
  * @returns O elemento raiz.
  */
@@ -39,20 +45,17 @@ function App(): ReactElement {
       </header>
 
       <nav className={styles.nav} aria-label="Navegação principal">
-        <button
-          type="button"
-          className={currentPage === "home" ? styles.active : styles.navButton}
-          onClick={() => setCurrentPage("home")}
-        >
-          Início
-        </button>
-        <button
-          type="button"
-          className={currentPage === "about" ? styles.active : styles.navButton}
-          onClick={() => setCurrentPage("about")}
-        >
-          Sobre
-        </button>
+        {NAV_ITEMS.map(({ page, label }) => (
+          <button
+            key={page}
+            type="button"
+            className={currentPage === page ? styles.active : styles.navButton}
+            aria-current={currentPage === page ? "page" : undefined}
+            onClick={() => setCurrentPage(page)}
+          >
+            {label}
+          </button>
+        ))}
       </nav>
 
       <main className={styles.main}>

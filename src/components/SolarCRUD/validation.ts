@@ -1,50 +1,56 @@
 // frontend/src/components/SolarCRUD/validation.ts
-import type { SolarPlant, GenerationReading } from "../../types/solar";
+/**
+ * Validações dos formulários, com as mesmas regras dos schemas do backend.
+ *
+ * Servem para dar retorno imediato; o backend continua sendo a autoridade.
+ *
+ * @module SolarCRUD/validation
+ */
 
+import type { GenerationReading, SolarPlant } from "../../types/solar";
+
+/** Valores digitados no formulário de instalação (sempre texto). */
+export interface PlantFormValues {
+  name: string;
+  powerKwp: string;
+  latitude: string;
+  longitude: string;
+}
+
+/** Valores digitados no formulário de leitura (sempre texto). */
+export interface ReadingFormValues {
+  plantId: string;
+  readingDate: string;
+  energyKwh: string;
+  notes: string;
+}
+
+/** Formulário de instalação vazio. */
+export const EMPTY_PLANT_FORM: PlantFormValues = {
+  name: "",
+  powerKwp: "",
+  latitude: "",
+  longitude: "",
+};
+
+/** Formulário de leitura vazio. */
+export const EMPTY_READING_FORM: ReadingFormValues = {
+  plantId: "",
+  readingDate: "",
+  energyKwh: "",
+  notes: "",
+};
+
+/** Resultado da validação de uma instalação. */
 export interface PlantValidation {
   isNameValid: boolean;
   isPowerValid: boolean;
-  isLatValid: boolean;
-  isLonValid: boolean;
+  isLatitudeValid: boolean;
+  isLongitudeValid: boolean;
   isFormValid: boolean;
 }
 
-export function validatePlantFields(
-  name: string,
-  powerKwp: string,
-  latitude: string,
-  longitude: string
-): PlantValidation {
-  const trimmedName = name.trim();
-  const isNameValid = trimmedName.length >= 1 && trimmedName.length <= 100;
-
-  const parsedPower = Number(powerKwp);
-  const isPowerValid =
-    powerKwp.trim() !== "" && !Number.isNaN(parsedPower) && parsedPower > 0;
-
-  const parsedLat = Number(latitude);
-  const isLatValid =
-    latitude.trim() !== "" &&
-    !Number.isNaN(parsedLat) &&
-    parsedLat >= -90 &&
-    parsedLat <= 90;
-
-  const parsedLon = Number(longitude);
-  const isLonValid =
-    longitude.trim() !== "" &&
-    !Number.isNaN(parsedLon) &&
-    parsedLon >= -180 &&
-    parsedLon <= 180;
-
-  return {
-    isNameValid,
-    isPowerValid,
-    isLatValid,
-    isLonValid,
-    isFormValid: isNameValid && isPowerValid && isLatValid && isLonValid,
-  };
-}
-
+/** Resultado da validação de uma leitura. */
 export interface ReadingValidation {
   isPlantIdValid: boolean;
   hasDuplicateDate: boolean;
@@ -54,35 +60,69 @@ export interface ReadingValidation {
   isFormValid: boolean;
 }
 
+/**
+ * Converte um texto em número finito.
+ *
+ * @param rawValue - Texto digitado.
+ * @returns O número, ou `NaN` se vazio ou inválido (`Number("")` daria 0).
+ */
+function parseNumber(rawValue: string): number {
+  if (rawValue.trim() === "") return Number.NaN;
+  const value = Number(rawValue);
+  return Number.isFinite(value) ? value : Number.NaN;
+}
+
+/**
+ * Valida os campos de uma instalação.
+ *
+ * @param values - Valores do formulário.
+ * @returns A situação de cada campo e do formulário.
+ */
+export function validatePlantFields(values: PlantFormValues): PlantValidation {
+  const nameLength = values.name.trim().length;
+  const isNameValid = nameLength >= 1 && nameLength <= 100;
+  // Comparações com NaN são sempre falsas.
+  const isPowerValid = parseNumber(values.powerKwp) > 0;
+  const isLatitudeValid = Math.abs(parseNumber(values.latitude)) <= 90;
+  const isLongitudeValid = Math.abs(parseNumber(values.longitude)) <= 180;
+
+  return {
+    isNameValid,
+    isPowerValid,
+    isLatitudeValid,
+    isLongitudeValid,
+    isFormValid:
+      isNameValid && isPowerValid && isLatitudeValid && isLongitudeValid,
+  };
+}
+
+/**
+ * Valida os campos de uma leitura, inclusive a unicidade por usina e dia.
+ *
+ * @param values - Valores do formulário.
+ * @param plants - Instalações existentes.
+ * @param readings - Leituras existentes.
+ * @param ignoreReadingId - Leitura em edição, que não conta como duplicata.
+ * @returns A situação de cada campo e do formulário.
+ */
 export function validateReadingFields(
+  values: ReadingFormValues,
   plants: SolarPlant[],
   readings: GenerationReading[],
-  plantId: string,
-  readingDate: string,
-  energyKwh: string,
-  notes: string,
-  ignoreReadingId?: number
+  ignoreReadingId?: number,
 ): ReadingValidation {
-  const isPlantIdValid =
-    plantId !== "" && plants.some((p) => p.id.toString() === plantId);
+  const { plantId, readingDate, energyKwh, notes } = values;
+  const isPlantIdValid = plants.some((plant) => String(plant.id) === plantId);
 
-  const hasDuplicateDate =
-    isPlantIdValid &&
-    readingDate !== "" &&
-    readings.some(
-      (r) =>
-        r.id !== ignoreReadingId &&
-        r.solar_plant_id.toString() === plantId &&
-        r.reading_date === readingDate
-    );
+  const hasDuplicateDate = readings.some(
+    (reading) =>
+      reading.id !== ignoreReadingId &&
+      String(reading.solar_plant_id) === plantId &&
+      reading.reading_date === readingDate,
+  );
 
   const isDateValid = readingDate !== "" && !hasDuplicateDate;
-
-  const parsedEnergy = Number(energyKwh);
-  const isEnergyValid =
-    energyKwh.trim() !== "" && !Number.isNaN(parsedEnergy) && parsedEnergy >= 0;
-
-  // Opcional: inicia como true (0 <= 500)
+  const isEnergyValid = parseNumber(energyKwh) >= 0;
   const isNotesValid = notes.length <= 500;
 
   return {
@@ -91,7 +131,6 @@ export function validateReadingFields(
     isDateValid,
     isEnergyValid,
     isNotesValid,
-    isFormValid:
-      isPlantIdValid && isDateValid && isEnergyValid && isNotesValid,
+    isFormValid: isPlantIdValid && isDateValid && isEnergyValid && isNotesValid,
   };
 }

@@ -1,32 +1,62 @@
 // frontend/src/components/SolarCRUD/SolarCRUD.tsx
 /**
- * Painel unificado de operações CRUD para instalações solares e leituras.
+ * Painel de operações CRUD para instalações solares e leituras.
  *
  * @module SolarCRUD
  */
 
 import { useState, type ReactElement } from "react";
-import type { SolarPlant, GenerationReading } from "../../types/solar";
+
+import type {
+  EntityType,
+  GenerationReading,
+  GenerationReadingCreate,
+  GenerationReadingUpdate,
+  SolarPlant,
+  SolarPlantCreate,
+  SolarPlantUpdate,
+} from "../../types/solar";
 import { SolarCreate } from "./SolarCreate";
+import { SolarDelete } from "./SolarDelete";
 import { SolarRead } from "./SolarRead";
 import { SolarUpdate } from "./SolarUpdate";
-import { SolarDelete } from "./SolarDelete";
 import styles from "./SolarCRUD.module.css";
 
-type EntityType = "plant" | "reading";
+/** Operação selecionada no painel. */
 type CrudOperation = "create" | "read" | "update" | "delete";
 
+/** Abas de entidade. */
+const ENTITIES: ReadonlyArray<{ value: EntityType; label: string }> = [
+  { value: "plant", label: "Instalação" },
+  { value: "reading", label: "Leitura" },
+];
+
+/** Abas de operação. */
+const OPERATIONS: ReadonlyArray<{ value: CrudOperation; label: string }> = [
+  { value: "create", label: "Criar" },
+  { value: "read", label: "Consultar" },
+  { value: "update", label: "Atualizar" },
+  { value: "delete", label: "Deletar" },
+];
+
+/** Propriedades de {@link SolarCRUD}. */
 interface SolarCRUDProps {
   plants: SolarPlant[];
   readings: GenerationReading[];
-  onCreatePlant: (data: Omit<SolarPlant, "id">) => void;
-  onUpdatePlant: (plant: SolarPlant) => void;
-  onDeletePlant: (id: number) => void;
-  onCreateReading: (data: Omit<GenerationReading, "id">) => void;
-  onUpdateReading: (reading: GenerationReading) => void;
-  onDeleteReading: (id: number) => void;
+  onCreatePlant: (data: SolarPlantCreate) => Promise<boolean>;
+  onUpdatePlant: (id: number, data: SolarPlantUpdate) => Promise<boolean>;
+  onDeletePlant: (id: number) => Promise<boolean>;
+  onCreateReading: (data: GenerationReadingCreate) => Promise<boolean>;
+  onUpdateReading: (id: number, data: GenerationReadingUpdate) => Promise<boolean>;
+  onDeleteReading: (id: number) => Promise<boolean>;
 }
 
+/**
+ * Alterna entre os formulários de cada operação e entidade.
+ *
+ * @param props - Dados atuais e funções que os modificam.
+ * @returns O painel.
+ */
 export function SolarCRUD({
   plants,
   readings,
@@ -40,6 +70,13 @@ export function SolarCRUD({
   const [entity, setEntity] = useState<EntityType>("plant");
   const [operation, setOperation] = useState<CrudOperation>("create");
 
+  const activeClass = (value: CrudOperation): string =>
+    value === "delete" ? styles.tabDanger : styles.tabActive;
+
+  // Mudar a `key` recria o formulário: um ID digitado para uma instalação
+  // não é reaproveitado como ID de leitura.
+  const formKey = `${operation}-${entity}`;
+
   return (
     <section className={styles.crud} aria-label="Gerenciamento CRUD Solar">
       <header className={styles.header}>
@@ -47,57 +84,38 @@ export function SolarCRUD({
 
         <div className={styles.controls}>
           <div className={styles.tabGroup} role="group" aria-label="Entidade">
-            <button
-              type="button"
-              className={entity === "plant" ? styles.tabActive : styles.tab}
-              onClick={() => setEntity("plant")}
-            >
-              Instalação
-            </button>
-            <button
-              type="button"
-              className={entity === "reading" ? styles.tabActive : styles.tab}
-              onClick={() => setEntity("reading")}
-            >
-              Leitura
-            </button>
+            {ENTITIES.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                className={entity === value ? styles.tabActive : styles.tab}
+                aria-pressed={entity === value}
+                onClick={() => setEntity(value)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           <div className={styles.tabGroup} role="group" aria-label="Operação CRUD">
-            <button
-              type="button"
-              className={operation === "create" ? styles.tabActive : styles.tab}
-              onClick={() => setOperation("create")}
-            >
-              Criar
-            </button>
-            <button
-              type="button"
-              className={operation === "read" ? styles.tabActive : styles.tab}
-              onClick={() => setOperation("read")}
-            >
-              Consultar
-            </button>
-            <button
-              type="button"
-              className={operation === "update" ? styles.tabActive : styles.tab}
-              onClick={() => setOperation("update")}
-            >
-              Atualizar
-            </button>
-            <button
-              type="button"
-              className={operation === "delete" ? styles.tabDanger : styles.tab}
-              onClick={() => setOperation("delete")}
-            >
-              Deletar
-            </button>
+            {OPERATIONS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                className={operation === value ? activeClass(value) : styles.tab}
+                aria-pressed={operation === value}
+                onClick={() => setOperation(value)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
       </header>
 
       {operation === "create" && (
         <SolarCreate
+          key={formKey}
           entity={entity}
           plants={plants}
           readings={readings}
@@ -107,11 +125,12 @@ export function SolarCRUD({
       )}
 
       {operation === "read" && (
-        <SolarRead entity={entity} plants={plants} readings={readings} />
+        <SolarRead key={formKey} entity={entity} />
       )}
 
       {operation === "update" && (
         <SolarUpdate
+          key={formKey}
           entity={entity}
           plants={plants}
           readings={readings}
@@ -122,7 +141,10 @@ export function SolarCRUD({
 
       {operation === "delete" && (
         <SolarDelete
+          key={formKey}
           entity={entity}
+          plants={plants}
+          readings={readings}
           onDeletePlant={onDeletePlant}
           onDeleteReading={onDeleteReading}
         />

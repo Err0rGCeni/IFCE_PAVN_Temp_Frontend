@@ -1,36 +1,59 @@
 // frontend/src/components/SolarCRUD/SolarRead.tsx
+/**
+ * Consulta de um registro pelo ID.
+ *
+ * @module SolarCRUD/SolarRead
+ */
+
 import { useState, type FormEvent, type ReactElement } from "react";
-import type { SolarPlant, GenerationReading } from "../../types/solar";
+
+import { getGenerationReading } from "../../services/generationReadings";
+import { getErrorMessage } from "../../services/http";
+import { getSolarPlant } from "../../services/solarPlants";
+import type { EntityType, GenerationReading, SolarPlant } from "../../types/solar";
+import { formatDate } from "../../utils/format";
 import styles from "./SolarCRUD.module.css";
 
+/** Propriedades de {@link SolarRead}. */
 interface SolarReadProps {
-  entity: "plant" | "reading";
-  plants: SolarPlant[];
-  readings: GenerationReading[];
+  entity: EntityType;
 }
 
-export function SolarRead({
-  entity,
-  plants,
-  readings,
-}: SolarReadProps): ReactElement {
-  const [searchId, setSearchId] = useState("");
-  const [submittedId, setSubmittedId] = useState<number | null>(null);
+/** Situação da última consulta. */
+type SearchResult =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "plant"; plant: SolarPlant }
+  | { kind: "reading"; reading: GenerationReading }
+  | { kind: "error"; message: string };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    setSubmittedId(Number(searchId));
+/**
+ * Consulta a API pelo ID (`GET /.../{id}`) e exibe o resultado.
+ *
+ * @param props - Propriedades do componente.
+ * @returns O formulário de busca e o resultado.
+ */
+export function SolarRead({ entity }: SolarReadProps): ReactElement {
+  const [searchId, setSearchId] = useState("");
+  const [result, setResult] = useState<SearchResult>({ kind: "idle" });
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    const id = Number(searchId);
+    setResult({ kind: "loading" });
+    try {
+      setResult(
+        entity === "plant"
+          ? { kind: "plant", plant: await getSolarPlant(id) }
+          : { kind: "reading", reading: await getGenerationReading(id) },
+      );
+    } catch (error) {
+      setResult({ kind: "error", message: getErrorMessage(error) });
+    }
   };
 
-  const foundPlant =
-    entity === "plant" && submittedId !== null
-      ? plants.find((p) => p.id === submittedId)
-      : undefined;
-
-  const foundReading =
-    entity === "reading" && submittedId !== null
-      ? readings.find((r) => r.id === submittedId)
-      : undefined;
+  const foundPlant = result.kind === "plant" ? result.plant : undefined;
+  const foundReading = result.kind === "reading" ? result.reading : undefined;
 
   return (
     <div className={styles.wrapper}>
@@ -42,39 +65,43 @@ export function SolarRead({
             required
             min={1}
             value={searchId}
-            onChange={(e) => setSearchId(e.target.value)}
+            onChange={(event) => setSearchId(event.target.value)}
             placeholder="Ex: 1"
           />
         </label>
 
-        <button type="submit" className={styles.submitButton}>
+        <button
+          type="submit"
+          className={styles.submitButton}
+          disabled={result.kind === "loading"}
+        >
           Buscar
         </button>
       </form>
 
-      {submittedId !== null && (
-        <div className={styles.resultBox}>
-          {entity === "plant" && foundPlant && (
+      {result.kind !== "idle" && (
+        <div className={styles.resultBox} role="status">
+          {foundPlant && (
             <p className={styles.resultText}>
-              <strong>#{foundPlant.id} — {foundPlant.name}</strong> |{" "}
-              {foundPlant.power_kwp} kWp | Lat: {foundPlant.latitude}, Lon:{" "}
+              <strong>
+                #{foundPlant.id} — {foundPlant.name}
+              </strong>{" "}
+              | {foundPlant.power_kwp} kWp | Lat: {foundPlant.latitude}, Lon:{" "}
               {foundPlant.longitude}
             </p>
           )}
 
-          {entity === "reading" && foundReading && (
+          {foundReading && (
             <p className={styles.resultText}>
               <strong>#{foundReading.id}</strong> (Usina #{foundReading.solar_plant_id}) |{" "}
-              {foundReading.reading_date} | <strong>{foundReading.energy_kwh} kWh</strong>
+              {formatDate(foundReading.reading_date)} |{" "}
+              <strong>{foundReading.energy_kwh} kWh</strong>
               {foundReading.notes ? ` — ${foundReading.notes}` : ""}
             </p>
           )}
 
-          {!foundPlant && !foundReading && (
-            <p className={styles.notFound}>
-              Nenhum registro encontrado com ID #{submittedId}.
-            </p>
-          )}
+          {result.kind === "loading" && <p className={styles.notFound}>Buscando...</p>}
+          {result.kind === "error" && <p className={styles.errorMessage}>{result.message}</p>}
         </div>
       )}
     </div>

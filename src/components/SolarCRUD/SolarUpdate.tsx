@@ -1,19 +1,51 @@
 // frontend/src/components/SolarCRUD/SolarUpdate.tsx
+/**
+ * Formulário de atualização.
+ *
+ * @module SolarCRUD/SolarUpdate
+ */
+
 import { useState, type FormEvent, type ReactElement } from "react";
-import type { SolarPlant, GenerationReading } from "../../types/solar";
+
+import type {
+  EntityType,
+  GenerationReading,
+  GenerationReadingUpdate,
+  SolarPlant,
+  SolarPlantUpdate,
+} from "../../types/solar";
+import {
+  toPlantForm,
+  toPlantPayload,
+  toReadingForm,
+  toReadingPayload,
+} from "./converters";
+import { getHintClass } from "./hints";
 import { PlantFields } from "./PlantFields";
 import { ReadingFields } from "./ReadingFields";
-import { validatePlantFields, validateReadingFields } from "./validation";
+import {
+  EMPTY_PLANT_FORM,
+  EMPTY_READING_FORM,
+  validatePlantFields,
+  validateReadingFields,
+} from "./validation";
 import styles from "./SolarCRUD.module.css";
 
+/** Propriedades de {@link SolarUpdate}. */
 interface SolarUpdateProps {
-  entity: "plant" | "reading";
+  entity: EntityType;
   plants: SolarPlant[];
   readings: GenerationReading[];
-  onUpdatePlant: (plant: SolarPlant) => void;
-  onUpdateReading: (reading: GenerationReading) => void;
+  onUpdatePlant: (id: number, data: SolarPlantUpdate) => Promise<boolean>;
+  onUpdateReading: (id: number, data: GenerationReadingUpdate) => Promise<boolean>;
 }
 
+/**
+ * Busca o registro pelo ID, preenche o formulário e envia as alterações.
+ *
+ * @param props - Propriedades do componente.
+ * @returns O formulário.
+ */
 export function SolarUpdate({
   entity,
   plants,
@@ -22,104 +54,52 @@ export function SolarUpdate({
   onUpdateReading,
 }: SolarUpdateProps): ReactElement {
   const [targetId, setTargetId] = useState("");
+  const [plantForm, setPlantForm] = useState(EMPTY_PLANT_FORM);
+  const [readingForm, setReadingForm] = useState(EMPTY_READING_FORM);
 
-  const [name, setName] = useState("");
-  const [powerKwp, setPowerKwp] = useState("");
-  const [latitude, setLatitude] = useState("");
-  const [longitude, setLongitude] = useState("");
-
-  const [plantId, setPlantId] = useState("");
-  const [readingDate, setReadingDate] = useState("");
-  const [energyKwh, setEnergyKwh] = useState("");
-  const [notes, setNotes] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const parsedId = Number(targetId);
-  const isIdValid =
-    targetId.trim() !== "" &&
-    Number.isInteger(parsedId) &&
-    parsedId >= 1 &&
-    (entity === "plant"
-      ? plants.some((p) => p.id === parsedId)
-      : readings.some((r) => r.id === parsedId));
+  const records: ReadonlyArray<{ id: number }> =
+    entity === "plant" ? plants : readings;
+  const isIdValid = records.some((record) => record.id === parsedId);
 
-  const fieldsValid =
+  const areFieldsValid =
     entity === "plant"
-      ? validatePlantFields(name, powerKwp, latitude, longitude).isFormValid
-      : validateReadingFields(
-          plants,
-          readings,
-          plantId,
-          readingDate,
-          energyKwh,
-          notes,
-          isIdValid ? parsedId : undefined
-        ).isFormValid;
+      ? validatePlantFields(plantForm).isFormValid
+      : validateReadingFields(readingForm, plants, readings, parsedId).isFormValid;
+  const isFormValid = isIdValid && areFieldsValid;
 
-  const isFormValid = isIdValid && fieldsValid;
-
-  const handleIdChange = (rawId: string) => {
+  // Um ID sem registro limpa os campos, para não sobrar dado de outro ID.
+  const handleIdChange = (rawId: string): void => {
     setTargetId(rawId);
     const id = Number(rawId);
-    if (!id) return;
 
     if (entity === "plant") {
-      const existing = plants.find((p) => p.id === id);
-      if (existing) {
-        setName(existing.name);
-        setPowerKwp(String(existing.power_kwp));
-        setLatitude(String(existing.latitude));
-        setLongitude(String(existing.longitude));
-      }
+      const plant = plants.find((item) => item.id === id);
+      setPlantForm(plant ? toPlantForm(plant) : EMPTY_PLANT_FORM);
     } else {
-      const existing = readings.find((r) => r.id === id);
-      if (existing) {
-        setPlantId(String(existing.solar_plant_id));
-        setReadingDate(existing.reading_date);
-        setEnergyKwh(String(existing.energy_kwh));
-        setNotes(existing.notes);
-      }
+      const reading = readings.find((item) => item.id === id);
+      setReadingForm(reading ? toReadingForm(reading) : EMPTY_READING_FORM);
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!isFormValid) return;
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    if (!isFormValid || isSubmitting) return;
+    setIsSubmitting(true);
+    let succeeded: boolean;
 
     if (entity === "plant") {
-      onUpdatePlant({
-        id: parsedId,
-        name: name.trim(),
-        power_kwp: Number(powerKwp),
-        latitude: Number(latitude),
-        longitude: Number(longitude),
-      });
-      setName("");
-      setPowerKwp("");
-      setLatitude("");
-      setLongitude("");
+      succeeded = await onUpdatePlant(parsedId, toPlantPayload(plantForm));
     } else {
-      onUpdateReading({
-        id: parsedId,
-        solar_plant_id: Number(plantId),
-        reading_date: readingDate,
-        energy_kwh: Number(energyKwh),
-        notes: notes.trim(),
-      });
-      setPlantId("");
-      setReadingDate("");
-      setEnergyKwh("");
-      setNotes("");
+      const { reading_date, energy_kwh, notes } = toReadingPayload(readingForm);
+      succeeded = await onUpdateReading(parsedId, { reading_date, energy_kwh, notes });
     }
 
-    setTargetId("");
+    if (succeeded) handleIdChange("");
+    setIsSubmitting(false);
   };
-
-  const idHintClass =
-    targetId === ""
-      ? styles.fieldHint
-      : isIdValid
-        ? styles.hintSuccess
-        : styles.hintDanger;
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
@@ -131,10 +111,10 @@ export function SolarUpdate({
             required
             min={1}
             value={targetId}
-            onChange={(e) => handleIdChange(e.target.value)}
+            onChange={(event) => handleIdChange(event.target.value)}
             placeholder="Ex: 1"
           />
-          <span className={idHintClass}>
+          <span className={getHintClass(targetId, isIdValid)}>
             {targetId === ""
               ? "Informe um ID existente"
               : isIdValid
@@ -144,40 +124,22 @@ export function SolarUpdate({
         </label>
 
         {entity === "plant" ? (
-          <PlantFields
-            name={name}
-            onNameChange={setName}
-            powerKwp={powerKwp}
-            onPowerKwpChange={setPowerKwp}
-            latitude={latitude}
-            onLatitudeChange={setLatitude}
-            longitude={longitude}
-            onLongitudeChange={setLongitude}
-          />
+          <PlantFields values={plantForm} onChange={setPlantForm} />
         ) : (
           <ReadingFields
+            values={readingForm}
+            onChange={setReadingForm}
             plants={plants}
             readings={readings}
-            ignoreReadingId={isIdValid ? parsedId : undefined}
-            plantId={plantId}
-            onPlantIdChange={setPlantId}
-            readingDate={readingDate}
-            onReadingDateChange={setReadingDate}
-            energyKwh={energyKwh}
-            onEnergyKwhChange={setEnergyKwh}
-            notes={notes}
-            onNotesChange={setNotes}
+            ignoreReadingId={parsedId}
+            isPlantLocked
           />
         )}
       </div>
 
       <div className={styles.actions}>
-        <button
-          type="submit"
-          className={styles.submitButton}
-          disabled={!isFormValid}
-        >
-          Atualizar Registro
+        <button type="submit" className={styles.submitButton} disabled={!isFormValid || isSubmitting}>
+          {isSubmitting ? "Atualizando..." : "Atualizar Registro"}
         </button>
       </div>
     </form>

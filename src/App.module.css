@@ -1,6 +1,7 @@
 /* frontend/src/App.module.css */
 .app {
-    width: 100vw;
+    box-sizing: border-box;
+    width: 100%;
     max-width: 1440px;
     display: flex;
     flex-direction: column;
@@ -15,7 +16,6 @@
 }
 
 .nav {
-
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -26,6 +26,7 @@
 .active {
     background: none;
     border: none;
+    color: inherit;
     cursor: pointer;
     padding: 0.5rem 0;
     font: inherit;
@@ -41,4 +42,15 @@
     flex-direction: column;
     flex: 1;
     padding: 2rem;
+}
+
+@media (max-width: 424px) {
+    .header,
+    .nav {
+        padding-inline: 1rem;
+    }
+
+    .main {
+        padding: 1rem;
+    }
 }

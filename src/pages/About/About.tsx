@@ -1,33 +1,26 @@
 // frontend/src/pages/About/About.tsx
 /**
- * Página sobre a aplicação (`/about`).
+ * Página sobre a aplicação.
  *
  * @module pages/About
  */
 
 import type { ReactElement } from "react";
 
-//import { ApiStatus } from "../../components/ApiStatus/ApiStatus";
-//import { ToggleSwitch } from "../../components/ToggleSwitch/ToggleSwitch";
-//import { useTheme } from "../../hooks/useTheme";
-
-import styles from "./About.module.css";
-
-interface AboutProps {
-  onNavigate: (page: "home" | "about") => void;
-}
-
 /**
- * Página sobre a aplicação.
+ * Descreve o projeto. O `<main>` já é fornecido pelo `App`.
  *
  * @returns O elemento da página.
  */
-export function About({ onNavigate }: AboutProps): ReactElement {
-  // const { theme, setTheme } = useTheme();
-
+export function About(): ReactElement {
   return (
-    <main className={styles.page}>
+    <section>
       <h1>Sobre o Aplicativo</h1>
-    </main>
+      <p>
+        Monitoramento de geração solar: cadastro de instalações fotovoltaicas e
+        registro da energia gerada diariamente por cada uma.
+      </p>
+      <p>Trabalho final de Programação Avançada 2026.2 — IFCE, Campus Fortaleza.</p>
+    </section>
   );
 }

@@ -22,13 +22,26 @@ export interface UseThemeResult {
 const STORAGE_KEY = "theme";
 
 /**
+ * Lê a preferência salva, tolerando navegadores que bloqueiam o armazenamento.
+ *
+ * @returns O valor salvo ou `null`.
+ */
+function readStoredTheme(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Descobre o tema inicial: preferência salva ou, na falta dela,
  * a preferência do sistema operacional.
  *
  * @returns O tema a ser usado na primeira renderização.
  */
 function getInitialTheme(): Theme {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  const stored = readStoredTheme();
   if (stored === "light" || stored === "dark") {
     return stored;
   }
@@ -44,19 +57,17 @@ function getInitialTheme(): Theme {
  * variáveis CSS correspondentes) e persiste a escolha no `localStorage`.
  *
  * @returns O tema atual e a função para alterá-lo.
- *
- * @example
- * ```tsx
- * const { theme, setTheme } = useTheme();
- * setTheme(theme === "dark" ? "light" : "dark");
- * ```
  */
 export function useTheme(): UseThemeResult {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem(STORAGE_KEY, theme);
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // Sem armazenamento: o tema vale apenas para esta visita.
+    }
   }, [theme]);
 
   return { theme, setTheme };

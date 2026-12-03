@@ -1,19 +1,45 @@
 // frontend/src/components/SolarCRUD/SolarCreate.tsx
+/**
+ * Formulário de criação.
+ *
+ * @module SolarCRUD/SolarCreate
+ */
+
 import { useState, type FormEvent, type ReactElement } from "react";
-import type { SolarPlant, GenerationReading } from "../../types/solar";
+
+import type {
+  EntityType,
+  GenerationReading,
+  GenerationReadingCreate,
+  SolarPlant,
+  SolarPlantCreate,
+} from "../../types/solar";
+import { toPlantPayload, toReadingPayload } from "./converters";
 import { PlantFields } from "./PlantFields";
 import { ReadingFields } from "./ReadingFields";
-import { validatePlantFields, validateReadingFields } from "./validation";
+import {
+  EMPTY_PLANT_FORM,
+  EMPTY_READING_FORM,
+  validatePlantFields,
+  validateReadingFields,
+} from "./validation";
 import styles from "./SolarCRUD.module.css";
 
+/** Propriedades de {@link SolarCreate}. */
 interface SolarCreateProps {
-  entity: "plant" | "reading";
+  entity: EntityType;
   plants: SolarPlant[];
   readings: GenerationReading[];
-  onCreatePlant: (data: Omit<SolarPlant, "id">) => void;
-  onCreateReading: (data: Omit<GenerationReading, "id">) => void;
+  onCreatePlant: (data: SolarPlantCreate) => Promise<boolean>;
+  onCreateReading: (data: GenerationReadingCreate) => Promise<boolean>;
 }
 
+/**
+ * Cria uma instalação ou uma leitura, conforme `entity`.
+ *
+ * @param props - Propriedades do componente.
+ * @returns O formulário.
+ */
 export function SolarCreate({
   entity,
   plants,
@@ -21,94 +47,50 @@ export function SolarCreate({
   onCreatePlant,
   onCreateReading,
 }: SolarCreateProps): ReactElement {
-  const [name, setName] = useState("");
-  const [powerKwp, setPowerKwp] = useState("");
-  const [latitude, setLatitude] = useState("");
-  const [longitude, setLongitude] = useState("");
+  const [plantForm, setPlantForm] = useState(EMPTY_PLANT_FORM);
+  const [readingForm, setReadingForm] = useState(EMPTY_READING_FORM);
 
-  const [plantId, setPlantId] = useState("");
-  const [readingDate, setReadingDate] = useState("");
-  const [energyKwh, setEnergyKwh] = useState("");
-  const [notes, setNotes] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isFormValid =
     entity === "plant"
-      ? validatePlantFields(name, powerKwp, latitude, longitude).isFormValid
-      : validateReadingFields(
-          plants,
-          readings,
-          plantId,
-          readingDate,
-          energyKwh,
-          notes
-        ).isFormValid;
+      ? validatePlantFields(plantForm).isFormValid
+      : validateReadingFields(readingForm, plants, readings).isFormValid;
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!isFormValid) return;
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    if (!isFormValid || isSubmitting) return;
+    setIsSubmitting(true);
 
     if (entity === "plant") {
-      onCreatePlant({
-        name: name.trim(),
-        power_kwp: Number(powerKwp),
-        latitude: Number(latitude),
-        longitude: Number(longitude),
-      });
-      setName("");
-      setPowerKwp("");
-      setLatitude("");
-      setLongitude("");
-    } else {
-      onCreateReading({
-        solar_plant_id: Number(plantId),
-        reading_date: readingDate,
-        energy_kwh: Number(energyKwh),
-        notes: notes.trim(),
-      });
-      setPlantId("");
-      setReadingDate("");
-      setEnergyKwh("");
-      setNotes("");
+      // O formulário só é limpo se a API aceitar os dados.
+      if (await onCreatePlant(toPlantPayload(plantForm))) {
+        setPlantForm(EMPTY_PLANT_FORM);
+      }
+    } else if (await onCreateReading(toReadingPayload(readingForm))) {
+      setReadingForm(EMPTY_READING_FORM);
     }
+    setIsSubmitting(false);
   };
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <div className={styles.fieldsGrid}>
         {entity === "plant" ? (
-          <PlantFields
-            name={name}
-            onNameChange={setName}
-            powerKwp={powerKwp}
-            onPowerKwpChange={setPowerKwp}
-            latitude={latitude}
-            onLatitudeChange={setLatitude}
-            longitude={longitude}
-            onLongitudeChange={setLongitude}
-          />
+          <PlantFields values={plantForm} onChange={setPlantForm} />
         ) : (
           <ReadingFields
+            values={readingForm}
+            onChange={setReadingForm}
             plants={plants}
             readings={readings}
-            plantId={plantId}
-            onPlantIdChange={setPlantId}
-            readingDate={readingDate}
-            onReadingDateChange={setReadingDate}
-            energyKwh={energyKwh}
-            onEnergyKwhChange={setEnergyKwh}
-            notes={notes}
-            onNotesChange={setNotes}
           />
         )}
       </div>
 
       <div className={styles.actions}>
-        <button
-          type="submit"
-          className={styles.submitButton}
-          disabled={!isFormValid}
-        >
-          Salvar Registro
+        <button type="submit" className={styles.submitButton} disabled={!isFormValid || isSubmitting}>
+          {isSubmitting ? "Salvando..." : "Salvar Registro"}
         </button>
       </div>
     </form>

@@ -1,79 +1,77 @@
 // frontend/src/components/SolarCRUD/ReadingFields.tsx
+/**
+ * Campos de formulário de uma leitura de geração.
+ *
+ * @module SolarCRUD/ReadingFields
+ */
+
 import type { ReactElement } from "react";
-import type { SolarPlant, GenerationReading } from "../../types/solar";
-import { validateReadingFields } from "./validation";
+
+import type { GenerationReading, SolarPlant } from "../../types/solar";
+import { getHintClass } from "./hints";
+import { validateReadingFields, type ReadingFormValues } from "./validation";
 import styles from "./SolarCRUD.module.css";
 
+/** Propriedades de {@link ReadingFields}. */
 interface ReadingFieldsProps {
+  values: ReadingFormValues;
+  onChange: (values: ReadingFormValues) => void;
   plants: SolarPlant[];
-  readings?: GenerationReading[];
+  readings: GenerationReading[];
+  /** Leitura em edição. */
   ignoreReadingId?: number;
-  plantId: string;
-  onPlantIdChange: (value: string) => void;
-  readingDate: string;
-  onReadingDateChange: (value: string) => void;
-  energyKwh: string;
-  onEnergyKwhChange: (value: string) => void;
-  notes: string;
-  onNotesChange: (value: string) => void;
+  /** Trava a instalação: a API não permite trocá-la em uma leitura. */
+  isPlantLocked?: boolean;
 }
 
-function getHintClass(rawValue: string, isValid: boolean): string {
-  if (rawValue === "") return styles.fieldHint;
-  return isValid ? styles.hintSuccess : styles.hintDanger;
-}
-
+/**
+ * Campos controlados, reutilizados na criação e na atualização.
+ *
+ * @param props - Propriedades do componente.
+ * @returns Os campos com suas dicas de validação.
+ */
 export function ReadingFields({
+  values,
+  onChange,
   plants,
-  readings = [],
+  readings,
   ignoreReadingId,
-  plantId,
-  onPlantIdChange,
-  readingDate,
-  onReadingDateChange,
-  energyKwh,
-  onEnergyKwhChange,
-  notes,
-  onNotesChange,
+  isPlantLocked = false,
 }: ReadingFieldsProps): ReactElement {
-  const {
-    isPlantIdValid,
-    hasDuplicateDate,
-    isDateValid,
-    isEnergyValid,
-    isNotesValid,
-  } = validateReadingFields(
+  const validation = validateReadingFields(
+    values,
     plants,
     readings,
-    plantId,
-    readingDate,
-    energyKwh,
-    notes,
-    ignoreReadingId
+    ignoreReadingId,
   );
+  const setField = (field: keyof ReadingFormValues, value: string): void =>
+    onChange({ ...values, [field]: value });
 
   return (
     <>
       <label className={styles.field}>
-        <span>Instalação (FK)</span>
+        <span>Instalação</span>
         <select
           required
-          value={plantId}
-          onChange={(e) => onPlantIdChange(e.target.value)}
+          disabled={isPlantLocked}
+          value={values.plantId}
+          onChange={(event) => setField("plantId", event.target.value)}
         >
           <option value="" disabled>
             Selecione uma usina...
           </option>
-          {plants.map((p) => (
-            <option key={p.id} value={p.id}>
-              #{p.id} - {p.name}
+          {plants.map((plant) => (
+            <option key={plant.id} value={plant.id}>
+              #{plant.id} - {plant.name}
             </option>
           ))}
         </select>
-        <span className={getHintClass(plantId, isPlantIdValid)}>
-          {isPlantIdValid
-            ? "Instalação selecionada"
-            : "Selecione uma instalação válida"}
+        <span className={getHintClass(values.plantId, validation.isPlantIdValid)}>
+          {isPlantLocked
+            ? "A instalação de uma leitura não pode ser alterada"
+            : validation.isPlantIdValid
+              ? "Instalação selecionada"
+              : "Selecione uma instalação"}
         </span>
       </label>
 
@@ -82,11 +80,11 @@ export function ReadingFields({
         <input
           type="date"
           required
-          value={readingDate}
-          onChange={(e) => onReadingDateChange(e.target.value)}
+          value={values.readingDate}
+          onChange={(event) => setField("readingDate", event.target.value)}
         />
-        <span className={getHintClass(readingDate, isDateValid)}>
-          {hasDuplicateDate
+        <span className={getHintClass(values.readingDate, validation.isDateValid)}>
+          {validation.hasDuplicateDate
             ? "Já existe leitura para esta usina nesta data"
             : "Máximo de 1 leitura por usina/dia"}
         </span>
@@ -99,11 +97,11 @@ export function ReadingFields({
           step="any"
           min={0}
           required
-          value={energyKwh}
-          onChange={(e) => onEnergyKwhChange(e.target.value)}
+          value={values.energyKwh}
+          onChange={(event) => setField("energyKwh", event.target.value)}
           placeholder="Ex: 310.5"
         />
-        <span className={getHintClass(energyKwh, isEnergyValid)}>
+        <span className={getHintClass(values.energyKwh, validation.isEnergyValid)}>
           Valor mínimo: 0 kWh
         </span>
       </label>
@@ -113,12 +111,12 @@ export function ReadingFields({
         <input
           type="text"
           maxLength={500}
-          value={notes}
-          onChange={(e) => onNotesChange(e.target.value)}
+          value={values.notes}
+          onChange={(event) => setField("notes", event.target.value)}
           placeholder="Opcional (até 500 caracteres)"
         />
-        <span className={getHintClass(notes, isNotesValid)}>
-          Opcional — máximo de 500 caracteres ({notes.length}/500)
+        <span className={getHintClass(values.notes, validation.isNotesValid)}>
+          Opcional — máximo de 500 caracteres ({values.notes.length}/500)
         </span>
       </label>
     </>

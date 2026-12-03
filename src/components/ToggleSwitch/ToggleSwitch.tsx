@@ -11,33 +11,25 @@ import styles from "./ToggleSwitch.module.css";
 
 /** Propriedades do componente {@link ToggleSwitch}. */
 export interface ToggleSwitchProps {
-  /** Texto exibido ao lado do interruptor. */
+  /** Texto exibido abaixo do interruptor. */
   label: string;
   /** Estado atual: `true` para ligado, `false` para desligado. */
   checked: boolean;
-  /**
-   * Chamado quando o usuário alterna o interruptor.
-   *
-   * @param checked - Novo estado escolhido pelo usuário.
-   */
+  /** Chamado com o novo estado quando o usuário alterna. */
   onChange: (checked: boolean) => void;
 }
 
 /**
- * Interruptor do tipo liga/desliga.
+ * Interruptor liga/desliga (componente controlado pelo pai).
  *
- * É um **componente controlado**: o estado fica no componente pai, que o
- * informa por `checked` e o atualiza em `onChange`. Usa um
- * `<input type="checkbox" role="switch">` escondido visualmente, o que
- * mantém o suporte a teclado e a leitores de tela.
+ * O `<input type="checkbox" role="switch">` fica escondido visualmente,
+ * mantendo o suporte a teclado e a leitores de tela.
  *
  * @param props - Propriedades do componente.
  * @returns O elemento do interruptor.
  *
  * @example
  * ```tsx
- * const [enabled, setEnabled] = useState<boolean>(false);
- *
  * <ToggleSwitch label="Ativo" checked={enabled} onChange={setEnabled} />
  * ```
  */
@@ -58,7 +50,7 @@ export function ToggleSwitch({
       <span className={styles.track} aria-hidden="true">
         <span className={styles.thumb} />
       </span>
-      <span>Tema</span>
+      <span>{label}</span>
     </label>
   );
 }

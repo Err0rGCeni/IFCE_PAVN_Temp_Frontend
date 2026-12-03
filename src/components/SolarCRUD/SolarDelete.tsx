@@ -1,31 +1,61 @@
 // frontend/src/components/SolarCRUD/SolarDelete.tsx
+/**
+ * Formulário de exclusão.
+ *
+ * @module SolarCRUD/SolarDelete
+ */
+
 import { useState, type FormEvent, type ReactElement } from "react";
+
+import type { EntityType, GenerationReading, SolarPlant } from "../../types/solar";
+import { getHintClass } from "./hints";
 import styles from "./SolarCRUD.module.css";
 
+/** Propriedades de {@link SolarDelete}. */
 interface SolarDeleteProps {
-  entity: "plant" | "reading";
-  onDeletePlant: (id: number) => void;
-  onDeleteReading: (id: number) => void;
+  entity: EntityType;
+  plants: SolarPlant[];
+  readings: GenerationReading[];
+  onDeletePlant: (id: number) => Promise<boolean>;
+  onDeleteReading: (id: number) => Promise<boolean>;
 }
 
+/**
+ * Exclui um registro existente, após confirmação do usuário.
+ *
+ * @param props - Propriedades do componente.
+ * @returns O formulário.
+ */
 export function SolarDelete({
   entity,
+  plants,
+  readings,
   onDeletePlant,
   onDeleteReading,
 }: SolarDeleteProps): ReactElement {
   const [targetId, setTargetId] = useState("");
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const id = Number(targetId);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-    if (entity === "plant") {
-      onDeletePlant(id);
-    } else {
-      onDeleteReading(id);
-    }
+  const id = Number(targetId);
+  const records: ReadonlyArray<{ id: number }> =
+    entity === "plant" ? plants : readings;
+  const isIdValid = records.some((record) => record.id === id);
 
-    setTargetId("");
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    if (!isIdValid || isSubmitting) return;
+
+    const message =
+      entity === "plant"
+        ? `Excluir a instalação #${id} e todas as suas leituras?`
+        : `Excluir a leitura #${id}?`;
+    if (!window.confirm(message)) return;
+
+    setIsSubmitting(true);
+    const remove = entity === "plant" ? onDeletePlant : onDeleteReading;
+    if (await remove(id)) setTargetId("");
+    setIsSubmitting(false);
   };
 
   return (
@@ -37,13 +67,16 @@ export function SolarDelete({
           required
           min={1}
           value={targetId}
-          onChange={(e) => setTargetId(e.target.value)}
+          onChange={(event) => setTargetId(event.target.value)}
           placeholder="Ex: 1"
         />
+        <span className={getHintClass(targetId, isIdValid)}>
+          {targetId !== "" && !isIdValid ? "ID não encontrado" : "Informe um ID existente"}
+        </span>
       </label>
 
-      <button type="submit" className={styles.submitDanger}>
-        Excluir Registro
+      <button type="submit" className={styles.submitDanger} disabled={!isIdValid || isSubmitting}>
+        {isSubmitting ? "Excluindo..." : "Excluir Registro"}
       </button>
     </form>
   );

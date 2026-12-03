@@ -1,10 +1,22 @@
+// frontend/src/main.tsx
+/**
+ * Ponto de entrada: monta o React no elemento `#root`.
+ *
+ * @module main
+ */
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import App from "./App";
 import "./styles/global.css";
 
-createRoot(document.getElementById("root")!).render(
+const rootElement = document.getElementById("root");
+if (!rootElement) {
+  throw new Error("Elemento #root não encontrado no index.html");
+}
+
+createRoot(rootElement).render(
   <StrictMode>
     <App />
   </StrictMode>,

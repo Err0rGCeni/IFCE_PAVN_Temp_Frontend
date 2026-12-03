@@ -17,6 +17,20 @@
   gap: 1.25rem;
 }
 
+.errorMessage,
+.successMessage {
+  margin: 0;
+  font-weight: 600;
+}
+
+.errorMessage {
+  color: var(--danger);
+}
+
+.successMessage {
+  color: var(--success);
+}
+
 .chartsPlaceholder {
   min-height: 240px;
   border: 2px dashed currentColor;

@@ -1,36 +1,32 @@
 // frontend/src/components/SolarCRUD/PlantFields.tsx
+/**
+ * Campos de formulário de uma instalação solar.
+ *
+ * @module SolarCRUD/PlantFields
+ */
+
 import type { ReactElement } from "react";
-import { validatePlantFields } from "./validation";
+
+import { getHintClass } from "./hints";
+import { validatePlantFields, type PlantFormValues } from "./validation";
 import styles from "./SolarCRUD.module.css";
 
+/** Propriedades de {@link PlantFields}. */
 interface PlantFieldsProps {
-  name: string;
-  onNameChange: (value: string) => void;
-  powerKwp: string;
-  onPowerKwpChange: (value: string) => void;
-  latitude: string;
-  onLatitudeChange: (value: string) => void;
-  longitude: string;
-  onLongitudeChange: (value: string) => void;
+  values: PlantFormValues;
+  onChange: (values: PlantFormValues) => void;
 }
 
-function getHintClass(rawValue: string, isValid: boolean): string {
-  if (rawValue === "") return styles.fieldHint;
-  return isValid ? styles.hintSuccess : styles.hintDanger;
-}
-
-export function PlantFields({
-  name,
-  onNameChange,
-  powerKwp,
-  onPowerKwpChange,
-  latitude,
-  onLatitudeChange,
-  longitude,
-  onLongitudeChange,
-}: PlantFieldsProps): ReactElement {
-  const { isNameValid, isPowerValid, isLatValid, isLonValid } =
-    validatePlantFields(name, powerKwp, latitude, longitude);
+/**
+ * Campos controlados, reutilizados na criação e na atualização.
+ *
+ * @param props - Propriedades do componente.
+ * @returns Os campos com suas dicas de validação.
+ */
+export function PlantFields({ values, onChange }: PlantFieldsProps): ReactElement {
+  const validation = validatePlantFields(values);
+  const setField = (field: keyof PlantFormValues, value: string): void =>
+    onChange({ ...values, [field]: value });
 
   return (
     <>
@@ -39,14 +35,13 @@ export function PlantFields({
         <input
           type="text"
           required
-          minLength={1}
           maxLength={100}
-          value={name}
-          onChange={(e) => onNameChange(e.target.value)}
+          value={values.name}
+          onChange={(event) => setField("name", event.target.value)}
           placeholder="Ex: Telhado do bloco C"
         />
-        <span className={getHintClass(name, isNameValid)}>
-          Máximo de 100 caracteres ({name.trim().length}/100)
+        <span className={getHintClass(values.name, validation.isNameValid)}>
+          Máximo de 100 caracteres ({values.name.trim().length}/100)
         </span>
       </label>
 
@@ -55,14 +50,14 @@ export function PlantFields({
         <input
           type="number"
           step="any"
-          min={0.0001}
+          min={0}
           required
-          value={powerKwp}
-          onChange={(e) => onPowerKwpChange(e.target.value)}
+          value={values.powerKwp}
+          onChange={(event) => setField("powerKwp", event.target.value)}
           placeholder="Ex: 85.5"
         />
-        <span className={getHintClass(powerKwp, isPowerValid)}>
-          Valor mínimo: 0.0001
+        <span className={getHintClass(values.powerKwp, validation.isPowerValid)}>
+          Deve ser maior que zero
         </span>
       </label>
 
@@ -74,11 +69,11 @@ export function PlantFields({
           min={-90}
           max={90}
           required
-          value={latitude}
-          onChange={(e) => onLatitudeChange(e.target.value)}
+          value={values.latitude}
+          onChange={(event) => setField("latitude", event.target.value)}
           placeholder="Ex: -3.7609842"
         />
-        <span className={getHintClass(latitude, isLatValid)}>
+        <span className={getHintClass(values.latitude, validation.isLatitudeValid)}>
           Valores entre -90 e 90
         </span>
       </label>
@@ -91,11 +86,11 @@ export function PlantFields({
           min={-180}
           max={180}
           required
-          value={longitude}
-          onChange={(e) => onLongitudeChange(e.target.value)}
+          value={values.longitude}
+          onChange={(event) => setField("longitude", event.target.value)}
           placeholder="Ex: -38.529663"
         />
-        <span className={getHintClass(longitude, isLonValid)}>
+        <span className={getHintClass(values.longitude, validation.isLongitudeValid)}>
           Valores entre -180 e 180
         </span>
       </label>
