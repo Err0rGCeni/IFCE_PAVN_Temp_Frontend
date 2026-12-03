@@ -3,6 +3,7 @@ import { useState, type FormEvent, type ReactElement } from "react";
 import type { SolarPlant, GenerationReading } from "../../types/solar";
 import { PlantFields } from "./PlantFields";
 import { ReadingFields } from "./ReadingFields";
+import { validatePlantFields, validateReadingFields } from "./validation";
 import styles from "./SolarCRUD.module.css";
 
 interface SolarUpdateProps {
@@ -20,7 +21,6 @@ export function SolarUpdate({
   onUpdatePlant,
   onUpdateReading,
 }: SolarUpdateProps): ReactElement {
-  const [error, setError] = useState<string | null>(null);
   const [targetId, setTargetId] = useState("");
 
   const [name, setName] = useState("");
@@ -33,9 +33,32 @@ export function SolarUpdate({
   const [energyKwh, setEnergyKwh] = useState("");
   const [notes, setNotes] = useState("");
 
+  const parsedId = Number(targetId);
+  const isIdValid =
+    targetId.trim() !== "" &&
+    Number.isInteger(parsedId) &&
+    parsedId >= 1 &&
+    (entity === "plant"
+      ? plants.some((p) => p.id === parsedId)
+      : readings.some((r) => r.id === parsedId));
+
+  const fieldsValid =
+    entity === "plant"
+      ? validatePlantFields(name, powerKwp, latitude, longitude).isFormValid
+      : validateReadingFields(
+          plants,
+          readings,
+          plantId,
+          readingDate,
+          energyKwh,
+          notes,
+          isIdValid ? parsedId : undefined
+        ).isFormValid;
+
+  const isFormValid = isIdValid && fieldsValid;
+
   const handleIdChange = (rawId: string) => {
     setTargetId(rawId);
-    setError(null);
     const id = Number(rawId);
     if (!id) return;
 
@@ -60,64 +83,43 @@ export function SolarUpdate({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setError(null);
-    const parsedId = Number(targetId);
+    if (!isFormValid) return;
 
     if (entity === "plant") {
-      const trimmedName = name.trim();
-      const parsedPower = Number(powerKwp);
-
-      if (!trimmedName) {
-        setError("O nome da instalação não pode conter apenas espaços.");
-        return;
-      }
-      if (parsedPower <= 0) {
-        setError("A potência deve ser maior que zero.");
-        return;
-      }
-
       onUpdatePlant({
         id: parsedId,
-        name: trimmedName,
-        power_kwp: parsedPower,
+        name: name.trim(),
+        power_kwp: Number(powerKwp),
         latitude: Number(latitude),
         longitude: Number(longitude),
       });
+      setName("");
+      setPowerKwp("");
+      setLatitude("");
+      setLongitude("");
     } else {
-      const parsedPlantId = Number(plantId);
-      const duplicate = readings.some(
-        (r) =>
-          r.id !== parsedId &&
-          r.solar_plant_id === parsedPlantId &&
-          r.reading_date === readingDate
-      );
-
-      if (duplicate) {
-        setError(
-          "Já existe outra leitura para esta instalação nesta data."
-        );
-        return;
-      }
-
       onUpdateReading({
         id: parsedId,
-        solar_plant_id: parsedPlantId,
+        solar_plant_id: Number(plantId),
         reading_date: readingDate,
         energy_kwh: Number(energyKwh),
         notes: notes.trim(),
       });
+      setPlantId("");
+      setReadingDate("");
+      setEnergyKwh("");
+      setNotes("");
     }
 
     setTargetId("");
-    setName("");
-    setPowerKwp("");
-    setLatitude("");
-    setLongitude("");
-    setPlantId("");
-    setReadingDate("");
-    setEnergyKwh("");
-    setNotes("");
   };
+
+  const idHintClass =
+    targetId === ""
+      ? styles.fieldHint
+      : isIdValid
+        ? styles.hintSuccess
+        : styles.hintDanger;
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
@@ -132,6 +134,13 @@ export function SolarUpdate({
             onChange={(e) => handleIdChange(e.target.value)}
             placeholder="Ex: 1"
           />
+          <span className={idHintClass}>
+            {targetId === ""
+              ? "Informe um ID existente"
+              : isIdValid
+                ? "Registro encontrado"
+                : "ID não encontrado"}
+          </span>
         </label>
 
         {entity === "plant" ? (
@@ -148,6 +157,8 @@ export function SolarUpdate({
         ) : (
           <ReadingFields
             plants={plants}
+            readings={readings}
+            ignoreReadingId={isIdValid ? parsedId : undefined}
             plantId={plantId}
             onPlantIdChange={setPlantId}
             readingDate={readingDate}
@@ -160,10 +171,12 @@ export function SolarUpdate({
         )}
       </div>
 
-      {error && <p className={styles.errorMessage}>{error}</p>}
-
       <div className={styles.actions}>
-        <button type="submit" className={styles.submitButton}>
+        <button
+          type="submit"
+          className={styles.submitButton}
+          disabled={!isFormValid}
+        >
           Atualizar Registro
         </button>
       </div>

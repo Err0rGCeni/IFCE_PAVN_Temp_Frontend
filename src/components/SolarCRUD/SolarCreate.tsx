@@ -3,6 +3,7 @@ import { useState, type FormEvent, type ReactElement } from "react";
 import type { SolarPlant, GenerationReading } from "../../types/solar";
 import { PlantFields } from "./PlantFields";
 import { ReadingFields } from "./ReadingFields";
+import { validatePlantFields, validateReadingFields } from "./validation";
 import styles from "./SolarCRUD.module.css";
 
 interface SolarCreateProps {
@@ -20,8 +21,6 @@ export function SolarCreate({
   onCreatePlant,
   onCreateReading,
 }: SolarCreateProps): ReactElement {
-  const [error, setError] = useState<string | null>(null);
-
   const [name, setName] = useState("");
   const [powerKwp, setPowerKwp] = useState("");
   const [latitude, setLatitude] = useState("");
@@ -32,26 +31,26 @@ export function SolarCreate({
   const [energyKwh, setEnergyKwh] = useState("");
   const [notes, setNotes] = useState("");
 
+  const isFormValid =
+    entity === "plant"
+      ? validatePlantFields(name, powerKwp, latitude, longitude).isFormValid
+      : validateReadingFields(
+          plants,
+          readings,
+          plantId,
+          readingDate,
+          energyKwh,
+          notes
+        ).isFormValid;
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setError(null);
+    if (!isFormValid) return;
 
     if (entity === "plant") {
-      const trimmedName = name.trim();
-      const parsedPower = Number(powerKwp);
-
-      if (!trimmedName) {
-        setError("O nome da instalação não pode conter apenas espaços.");
-        return;
-      }
-      if (parsedPower <= 0) {
-        setError("A potência deve ser maior que zero.");
-        return;
-      }
-
       onCreatePlant({
-        name: trimmedName,
-        power_kwp: parsedPower,
+        name: name.trim(),
+        power_kwp: Number(powerKwp),
         latitude: Number(latitude),
         longitude: Number(longitude),
       });
@@ -60,21 +59,8 @@ export function SolarCreate({
       setLatitude("");
       setLongitude("");
     } else {
-      const parsedPlantId = Number(plantId);
-      const alreadyExists = readings.some(
-        (r) =>
-          r.solar_plant_id === parsedPlantId && r.reading_date === readingDate
-      );
-
-      if (alreadyExists) {
-        setError(
-          "Já existe uma leitura registrada para esta instalação nesta data."
-        );
-        return;
-      }
-
       onCreateReading({
-        solar_plant_id: parsedPlantId,
+        solar_plant_id: Number(plantId),
         reading_date: readingDate,
         energy_kwh: Number(energyKwh),
         notes: notes.trim(),
@@ -103,6 +89,7 @@ export function SolarCreate({
         ) : (
           <ReadingFields
             plants={plants}
+            readings={readings}
             plantId={plantId}
             onPlantIdChange={setPlantId}
             readingDate={readingDate}
@@ -115,10 +102,12 @@ export function SolarCreate({
         )}
       </div>
 
-      {error && <p className={styles.errorMessage}>{error}</p>}
-
       <div className={styles.actions}>
-        <button type="submit" className={styles.submitButton}>
+        <button
+          type="submit"
+          className={styles.submitButton}
+          disabled={!isFormValid}
+        >
           Salvar Registro
         </button>
       </div>
