@@ -1,0 +1,63 @@
+// frontend/src/hooks/useTheme.ts
+/**
+ * Hook que gerencia o tema claro/escuro da aplicação.
+ *
+ * @module hooks/useTheme
+ */
+
+import { useEffect, useState } from "react";
+
+/** Temas disponíveis. */
+export type Theme = "light" | "dark";
+
+/** Retorno do hook {@link useTheme}. */
+export interface UseThemeResult {
+  /** Tema atualmente aplicado. */
+  theme: Theme;
+  /** Define o tema explicitamente. */
+  setTheme: (theme: Theme) => void;
+}
+
+/** Chave usada para guardar a preferência no `localStorage`. */
+const STORAGE_KEY = "theme";
+
+/**
+ * Descobre o tema inicial: preferência salva ou, na falta dela,
+ * a preferência do sistema operacional.
+ *
+ * @returns O tema a ser usado na primeira renderização.
+ */
+function getInitialTheme(): Theme {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored === "light" || stored === "dark") {
+    return stored;
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
+/**
+ * Controla o tema da aplicação.
+ *
+ * Grava o tema no atributo `data-theme` da tag `<html>` (que ativa as
+ * variáveis CSS correspondentes) e persiste a escolha no `localStorage`.
+ *
+ * @returns O tema atual e a função para alterá-lo.
+ *
+ * @example
+ * ```tsx
+ * const { theme, setTheme } = useTheme();
+ * setTheme(theme === "dark" ? "light" : "dark");
+ * ```
+ */
+export function useTheme(): UseThemeResult {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem(STORAGE_KEY, theme);
+  }, [theme]);
+
+  return { theme, setTheme };
+}

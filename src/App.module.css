@@ -1,0 +1,44 @@
+/* frontend/src/App.module.css */
+.app {
+    width: 100vw;
+    max-width: 1440px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+}
+
+.nav {
+
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 2rem;
+}
+
+.navButton,
+.active {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem 0;
+    font: inherit;
+}
+
+.active {
+    font-weight: 700;
+    border-bottom: 2px solid currentColor;
+}
+
+.main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 2rem;
+}
