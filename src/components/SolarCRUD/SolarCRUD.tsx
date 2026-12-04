@@ -2,7 +2,7 @@
 /**
  * Painel de operações CRUD para instalações solares e leituras.
  *
- * @module SolarCRUD
+ * @packageDocumentation
  */
 
 import { useState, type ReactElement } from "react";
@@ -41,13 +41,21 @@ const OPERATIONS: ReadonlyArray<{ value: CrudOperation; label: string }> = [
 
 /** Propriedades de {@link SolarCRUD}. */
 interface SolarCRUDProps {
+  /** Instalações carregadas da API. */
   plants: SolarPlant[];
+  /** Leituras carregadas da API. */
   readings: GenerationReading[];
+  /** Cadastra uma instalação; resolve `true` em caso de sucesso. */
   onCreatePlant: (data: SolarPlantCreate) => Promise<boolean>;
+  /** Atualiza uma instalação; resolve `true` em caso de sucesso. */
   onUpdatePlant: (id: number, data: SolarPlantUpdate) => Promise<boolean>;
+  /** Exclui uma instalação; resolve `true` em caso de sucesso. */
   onDeletePlant: (id: number) => Promise<boolean>;
+  /** Registra uma leitura; resolve `true` em caso de sucesso. */
   onCreateReading: (data: GenerationReadingCreate) => Promise<boolean>;
+  /** Atualiza uma leitura; resolve `true` em caso de sucesso. */
   onUpdateReading: (id: number, data: GenerationReadingUpdate) => Promise<boolean>;
+  /** Exclui uma leitura; resolve `true` em caso de sucesso. */
   onDeleteReading: (id: number) => Promise<boolean>;
 }
 

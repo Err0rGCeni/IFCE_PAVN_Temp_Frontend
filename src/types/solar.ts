@@ -4,11 +4,12 @@
  *
  * Os campos usam `snake_case` porque são as chaves do JSON da API.
  *
- * @module types/solar
+ * @packageDocumentation
  */
 
 /** Instalação fotovoltaica (`SolarPlantRead`). */
 export interface SolarPlant {
+  /** Identificador gerado pelo banco. */
   id: number;
   /** Nome de identificação (1 a 100 caracteres). */
   name: string;
@@ -28,7 +29,9 @@ export type SolarPlantUpdate = Partial<SolarPlantCreate>;
 
 /** Leitura diária de geração (`GenerationReadingRead`). */
 export interface GenerationReading {
+  /** Identificador gerado pelo banco. */
   id: number;
+  /** Instalação dona da leitura. */
   solar_plant_id: number;
   /** Data no formato ISO `AAAA-MM-DD`. */
   reading_date: string;
@@ -41,7 +44,7 @@ export interface GenerationReading {
 /** Corpo de `POST /generation-readings/`. */
 export type GenerationReadingCreate = Omit<GenerationReading, "id">;
 
-/** Corpo de `PATCH /generation-readings/{id}`: a usina não pode mudar. */
+/** Corpo de `PATCH /generation-readings/{id}`: a instalação não pode mudar. */
 export type GenerationReadingUpdate = Partial<
   Omit<GenerationReading, "id" | "solar_plant_id">
 >;

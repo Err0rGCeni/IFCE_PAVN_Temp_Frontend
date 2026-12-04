@@ -2,12 +2,13 @@
 /**
  * Funções de formatação para exibição.
  *
- * @module utils/format
+ * @packageDocumentation
  */
 
 /**
  * Converte uma data ISO (`AAAA-MM-DD`) para `DD/MM/AAAA`.
  *
+ * @remarks
  * Não usa `new Date()`: uma data sem hora é lida como UTC e, no Brasil,
  * apareceria como o dia anterior.
  *

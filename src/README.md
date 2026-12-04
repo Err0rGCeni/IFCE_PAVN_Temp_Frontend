@@ -24,6 +24,11 @@ flowchart TD
 
 **Fluxo unidirecional:** os dados descem por *props* e as alterações sobem por funções (`onCreatePlant` etc.). O estado fica no ancestral comum, a `Home`.
 
+## Comentários
+
+- **[TSDoc](https://tsdoc.org/):** blocos `/** */` com `@param`, `@returns`, `@throws`, `@remarks` e `@packageDocumentation` (descrição do arquivo). O editor exibe esse texto ao passar o mouse.
+- **CSSDoc:** convenção semelhante para CSS, com `@file` no topo e `@section` em cada bloco de regras. Não é verificada por ferramentas neste projeto.
+
 ## Links
 
 - [Componentes](./components/README.md)

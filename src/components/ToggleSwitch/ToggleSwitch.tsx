@@ -2,7 +2,7 @@
 /**
  * Componente de interruptor (switch) acessível e controlado.
  *
- * @module ToggleSwitch
+ * @packageDocumentation
  */
 
 import type { ReactElement } from "react";
@@ -22,6 +22,7 @@ export interface ToggleSwitchProps {
 /**
  * Interruptor liga/desliga (componente controlado pelo pai).
  *
+ * @remarks
  * O `<input type="checkbox" role="switch">` fica escondido visualmente,
  * mantendo o suporte a teclado e a leitores de tela.
  *

@@ -2,7 +2,7 @@
 /**
  * Ponto de entrada: monta o React no elemento `#root`.
  *
- * @module main
+ * @packageDocumentation
  */
 
 import { StrictMode } from "react";

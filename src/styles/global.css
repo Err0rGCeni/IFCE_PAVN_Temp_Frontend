@@ -1,6 +1,15 @@
-/* src/styles/global.css */
+/**
+ * @file styles/global.css
+ * Estilos globais e tokens de tema.
+ *
+ * Define as variáveis CSS usadas por todos os módulos.
+ */
 
-/* Tema claro (padrão) */
+/**
+ * @section Tema claro
+ * Padrão. Tokens: `--bg` (fundo), `--surface` (cartões), `--text`, `--border`,
+ * `--success`, `--danger` e `--warning`.
+ */
 :root {
   --bg: #f9fafb;
   --surface: #ffffff;
@@ -12,7 +21,10 @@
   color-scheme: light;
 }
 
-/* Tema escuro: ativado por <html data-theme="dark"> */
+/**
+ * @section Tema escuro
+ * Ativado por `<html data-theme="dark">`; os tokens de estado são herdados.
+ */
 :root[data-theme="dark"] {
   --bg: #111827;
   --surface: #1f2937;
@@ -21,6 +33,10 @@
   color-scheme: dark;
 }
 
+/**
+ * @section Base
+ * Centraliza a aplicação e suaviza a troca de tema.
+ */
 body {
   display: flex;
   flex-direction: column;

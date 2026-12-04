@@ -2,10 +2,10 @@
 /**
  * Formulário de atualização.
  *
- * @module SolarCRUD/SolarUpdate
+ * @packageDocumentation
  */
 
-import { useState, type FormEvent, type ReactElement } from "react";
+import { useState, type ReactElement, type SubmitEvent } from "react";
 
 import type {
   EntityType,
@@ -33,10 +33,15 @@ import styles from "./SolarCRUD.module.css";
 
 /** Propriedades de {@link SolarUpdate}. */
 interface SolarUpdateProps {
+  /** Entidade em edição: instalação ou leitura. */
   entity: EntityType;
+  /** Instalações carregadas da API. */
   plants: SolarPlant[];
+  /** Leituras carregadas da API. */
   readings: GenerationReading[];
+  /** Atualiza uma instalação; resolve `true` em caso de sucesso. */
   onUpdatePlant: (id: number, data: SolarPlantUpdate) => Promise<boolean>;
+  /** Atualiza uma leitura; resolve `true` em caso de sucesso. */
   onUpdateReading: (id: number, data: GenerationReadingUpdate) => Promise<boolean>;
 }
 
@@ -84,7 +89,7 @@ export function SolarUpdate({
     }
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     if (!isFormValid || isSubmitting) return;
     setIsSubmitting(true);

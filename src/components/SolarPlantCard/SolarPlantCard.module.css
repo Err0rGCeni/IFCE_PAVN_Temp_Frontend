@@ -1,4 +1,14 @@
-/* frontend/src/components/SolarPlantCard/SolarPlantCard.module.css */
+/**
+ * @file components/SolarPlantCard/SolarPlantCard.module.css
+ * Cartão de uma instalação.
+ *
+ * Usado por `SolarPlantCard.tsx`.
+ */
+
+/**
+ * @section Cartão
+ * `min-width: 0` permite encolher dentro da grade.
+ */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -10,6 +20,10 @@
   min-width: 0;
 }
 
+/**
+ * @section Cabeçalho
+ * Nome, coordenadas e selo de potência.
+ */
 .header {
   display: flex;
   justify-content: space-between;
@@ -38,6 +52,10 @@
   white-space: nowrap;
 }
 
+/**
+ * @section Leituras
+ * Título e lista de leituras.
+ */
 .readingsSection {
   display: flex;
   flex-direction: column;
@@ -50,6 +68,10 @@
   opacity: 0.85;
 }
 
+/**
+ * @section Telas estreitas
+ * Ajustes para larguras de até 424px.
+ */
 @media (max-width: 424px) {
   .card {
     padding: 0.875rem;

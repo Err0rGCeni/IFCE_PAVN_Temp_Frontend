@@ -2,7 +2,7 @@
 /**
  * Página inicial: painel CRUD, instalações e área de gráficos.
  *
- * @module pages/Home
+ * @packageDocumentation
  */
 
 import type { ReactElement } from "react";

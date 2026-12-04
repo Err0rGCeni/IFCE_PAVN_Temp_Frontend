@@ -2,7 +2,7 @@
 /**
  * Componente raiz da aplicação.
  *
- * @module App
+ * @packageDocumentation
  */
 
 import { useState, type ReactElement } from "react";

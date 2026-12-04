@@ -2,7 +2,7 @@
 /**
  * Indicador visual do estado de conexão com a API.
  *
- * @module ApiStatus
+ * @packageDocumentation
  */
 
 import type { ReactElement } from "react";
@@ -22,6 +22,7 @@ const STATUS_LABELS: Record<ApiStatusValue, string> = {
 /**
  * Mostra um ponto colorido e um texto com o estado da API.
  *
+ * @remarks
  * Verde indica online, vermelho indica offline e amarelo indica que a
  * primeira verificação ainda está em andamento. O contêiner usa
  * `role="status"`, então leitores de tela anunciam as mudanças.

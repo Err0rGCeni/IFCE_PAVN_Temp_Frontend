@@ -2,10 +2,10 @@
 /**
  * Consulta de um registro pelo ID.
  *
- * @module SolarCRUD/SolarRead
+ * @packageDocumentation
  */
 
-import { useState, type FormEvent, type ReactElement } from "react";
+import { useState, type ReactElement, type SubmitEvent } from "react";
 
 import { getGenerationReading } from "../../services/generationReadings";
 import { getErrorMessage } from "../../services/http";
@@ -16,6 +16,7 @@ import styles from "./SolarCRUD.module.css";
 
 /** Propriedades de {@link SolarRead}. */
 interface SolarReadProps {
+  /** Entidade em edição: instalação ou leitura. */
   entity: EntityType;
 }
 
@@ -37,7 +38,7 @@ export function SolarRead({ entity }: SolarReadProps): ReactElement {
   const [searchId, setSearchId] = useState("");
   const [result, setResult] = useState<SearchResult>({ kind: "idle" });
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     const id = Number(searchId);
     setResult({ kind: "loading" });

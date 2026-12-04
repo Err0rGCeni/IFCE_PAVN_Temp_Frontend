@@ -2,7 +2,7 @@
 /**
  * Hook que acompanha, periodicamente, se a API está online.
  *
- * @module hooks/useApiHealth
+ * @packageDocumentation
  */
 
 import { useEffect, useState } from "react";
@@ -16,6 +16,7 @@ const DEFAULT_INTERVAL_MS = 20_000;
 /**
  * Verifica a API ao montar o componente e repete a cada `intervalMs`.
  *
+ * @remarks
  * O temporizador é cancelado quando o componente é desmontado, e
  * respostas que chegam depois disso são ignoradas.
  *

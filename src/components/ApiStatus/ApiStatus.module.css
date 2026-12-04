@@ -1,5 +1,15 @@
-/* frontend/src/components/ApiStatus.module.css */
+/**
+ * @file components/ApiStatus/ApiStatus.module.css
+ * Indicador de conexão com a API.
+ *
+ * A cor segue o atributo `data-status`: amarelo (verificando), verde
+ * (online) ou vermelho (offline).
+ */
 
+/**
+ * @section Contêiner
+ * Ponto e texto empilhados.
+ */
 .container {
   display: inline-flex;
   flex-direction: column;
@@ -7,6 +17,10 @@
   gap: 0.5rem;
 }
 
+/**
+ * @section Ponto
+ * Círculo colorido; o ícone é um SVG aplicado como máscara em `::before`.
+ */
 .dot {
   display: grid;
   position: relative;
@@ -31,6 +45,10 @@
   transition: transform 0.25s ease, background-color 0.25s ease;
 }
 
+/**
+ * @section Estados
+ * Cores por situação da API.
+ */
 .dot[data-status="online"] {
   background: var(--success);
 }

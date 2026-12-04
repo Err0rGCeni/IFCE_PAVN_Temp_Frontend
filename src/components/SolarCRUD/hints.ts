@@ -2,7 +2,7 @@
 /**
  * Estilo das mensagens de ajuda dos campos.
  *
- * @module SolarCRUD/hints
+ * @packageDocumentation
  */
 
 import styles from "./SolarCRUD.module.css";

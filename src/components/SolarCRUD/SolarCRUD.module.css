@@ -1,4 +1,14 @@
-/* frontend/src/components/SolarCRUD/SolarCRUD.module.css */
+/**
+ * @file components/SolarCRUD/SolarCRUD.module.css
+ * Painel de operações CRUD.
+ *
+ * Compartilhado pelos componentes da pasta `SolarCRUD`.
+ */
+
+/**
+ * @section Painel
+ * Contêiner e cabeçalho.
+ */
 .crud {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -28,6 +38,10 @@
   gap: 0.75rem;
 }
 
+/**
+ * @section Abas
+ * Seleção de entidade e operação; `.tabDanger` destaca a exclusão.
+ */
 .tabGroup {
   display: inline-flex;
   background: var(--bg);
@@ -62,7 +76,10 @@
   font-weight: 600;
 }
 
-/* Estrutura compartilhada dos formulários internos */
+/**
+ * @section Formulários
+ * Estrutura compartilhada dos formulários internos.
+ */
 .wrapper,
 .form {
   display: flex;
@@ -111,6 +128,10 @@
   min-width: 0;
 }
 
+/**
+ * @section Botões de envio
+ * Primário e de exclusão.
+ */
 .actions {
   display: flex;
   justify-content: flex-end;
@@ -138,6 +159,10 @@
   color: #ffffff;
 }
 
+/**
+ * @section Resultado da consulta
+ * Registro encontrado ou aviso.
+ */
 .resultBox {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -155,6 +180,10 @@
   opacity: 0.75;
 }
 
+/**
+ * @section Telas estreitas
+ * Ajustes para larguras de até 424px.
+ */
 @media (max-width: 424px) {
   .crud {
     padding: 0.875rem;
@@ -203,6 +232,10 @@
   }
 }
 
+/**
+ * @section Validação
+ * Mensagens de erro e dicas; `composes` reaproveita `.fieldHint`.
+ */
 .errorMessage {
   margin: 0;
   font-size: 0.875rem;
@@ -229,6 +262,10 @@
   opacity: 1;
 }
 
+/**
+ * @section Desabilitado
+ * Botões durante envio ou com dados inválidos.
+ */
 .submitButton:disabled,
 .submitDanger:disabled {
   opacity: 0.4;

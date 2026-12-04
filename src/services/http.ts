@@ -2,7 +2,7 @@
 /**
  * Cliente HTTP mínimo sobre o `fetch`, com erros padronizados.
  *
- * @module services/http
+ * @packageDocumentation
  */
 
 import { API_URL } from "./api";
@@ -15,6 +15,10 @@ export class ApiError extends Error {
   /** Código HTTP, ou `0` quando não houve resposta. */
   readonly status: number;
 
+  /**
+   * @param status - Código HTTP, ou `0` sem resposta.
+   * @param message - Texto para o usuário.
+   */
   constructor(status: number, message: string) {
     super(message);
     this.name = "ApiError";
@@ -23,6 +27,8 @@ export class ApiError extends Error {
 }
 
 /**
+ * Traduz um erro capturado em texto exibível.
+ *
  * @param error - Valor capturado em um `catch`.
  * @returns Uma mensagem para exibir ao usuário.
  */
@@ -32,6 +38,10 @@ export function getErrorMessage(error: unknown): string {
 
 /** Opções aceitas por {@link request}. */
 export interface RequestOptions {
+  /**
+   * Método HTTP.
+   * @defaultValue `"GET"`
+   */
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   /** Objeto enviado como JSON. */
   body?: object;
@@ -39,7 +49,9 @@ export interface RequestOptions {
 
 /** Item da lista de erros de validação (422) do FastAPI. */
 interface ValidationIssue {
+  /** Caminho até o campo inválido. */
   loc: Array<string | number>;
+  /** Descrição do erro. */
   msg: string;
 }
 
@@ -68,13 +80,15 @@ async function readErrorMessage(response: Response): Promise<string> {
 /**
  * Faz uma requisição à API.
  *
+ * @remarks
  * O tipo `T` é uma promessa ao compilador: a resposta não é validada em
  * tempo de execução.
  *
+ * @typeParam T - Formato esperado da resposta.
  * @param path - Caminho iniciado por `/`.
  * @param options - Método e corpo.
  * @returns O JSON da resposta, ou `undefined` em respostas 204.
- * @throws {ApiError} Em falha de rede, tempo esgotado ou status de erro.
+ * @throws {@link ApiError} Em falha de rede, tempo esgotado ou status de erro.
  */
 export async function request<T>(
   path: string,
@@ -105,9 +119,10 @@ const PAGE_SIZE = 100;
 /**
  * Percorre a paginação (`offset`, `limit`) até trazer todos os itens.
  *
+ * @typeParam T - Formato de cada item.
  * @param path - Rota de listagem, sem query string.
  * @returns Todos os registros.
- * @throws {ApiError} Se alguma página falhar.
+ * @throws {@link ApiError} Se alguma página falhar.
  */
 export async function requestAll<T>(path: string): Promise<T[]> {
   const items: T[] = [];

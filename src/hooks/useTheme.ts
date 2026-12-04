@@ -2,7 +2,7 @@
 /**
  * Hook que gerencia o tema claro/escuro da aplicação.
  *
- * @module hooks/useTheme
+ * @packageDocumentation
  */
 
 import { useEffect, useState } from "react";
@@ -53,6 +53,7 @@ function getInitialTheme(): Theme {
 /**
  * Controla o tema da aplicação.
  *
+ * @remarks
  * Grava o tema no atributo `data-theme` da tag `<html>` (que ativa as
  * variáveis CSS correspondentes) e persiste a escolha no `localStorage`.
  *

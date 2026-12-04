@@ -2,7 +2,7 @@
 /**
  * Card de uma instalação solar e suas leituras (relacionamento 1:N).
  *
- * @module SolarPlantCard
+ * @packageDocumentation
  */
 
 import type { ReactElement } from "react";
@@ -13,6 +13,7 @@ import styles from "./SolarPlantCard.module.css";
 
 /** Propriedades de {@link SolarPlantCard}. */
 interface SolarPlantCardProps {
+  /** Instalação exibida. */
   plant: SolarPlant;
   /** Somente as leituras desta instalação. */
   readings: GenerationReading[];

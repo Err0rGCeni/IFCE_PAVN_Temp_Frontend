@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_API_URL?: string;
 }
 
+/** Acrescenta a tipagem das variáveis a `import.meta`. */
 interface ImportMeta {
+  /** Variáveis de ambiente disponíveis no navegador. */
   readonly env: ImportMetaEnv;
 }

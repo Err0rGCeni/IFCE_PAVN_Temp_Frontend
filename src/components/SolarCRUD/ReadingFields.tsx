@@ -2,7 +2,7 @@
 /**
  * Campos de formulário de uma leitura de geração.
  *
- * @module SolarCRUD/ReadingFields
+ * @packageDocumentation
  */
 
 import type { ReactElement } from "react";
@@ -14,9 +14,13 @@ import styles from "./SolarCRUD.module.css";
 
 /** Propriedades de {@link ReadingFields}. */
 interface ReadingFieldsProps {
+  /** Valores atuais dos campos. */
   values: ReadingFormValues;
+  /** Chamado com os novos valores a cada alteração. */
   onChange: (values: ReadingFormValues) => void;
+  /** Instalações carregadas da API. */
   plants: SolarPlant[];
+  /** Leituras carregadas da API. */
   readings: GenerationReading[];
   /** Leitura em edição. */
   ignoreReadingId?: number;

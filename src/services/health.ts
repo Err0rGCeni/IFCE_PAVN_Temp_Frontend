@@ -2,7 +2,7 @@
 /**
  * Serviço de verificação de saúde da API.
  *
- * @module services/health
+ * @packageDocumentation
  */
 
 import { API_URL } from "./api";
@@ -13,6 +13,7 @@ const REQUEST_TIMEOUT_MS = 3_000;
 /**
  * Consulta a rota raiz (`GET /`) do backend para saber se ela está no ar.
  *
+ * @remarks
  * Nunca lança exceção: falhas de rede, tempo esgotado e respostas com
  * erro HTTP são tratados como "offline".
  *

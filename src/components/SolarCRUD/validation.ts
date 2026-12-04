@@ -4,24 +4,32 @@
  *
  * Servem para dar retorno imediato; o backend continua sendo a autoridade.
  *
- * @module SolarCRUD/validation
+ * @packageDocumentation
  */
 
 import type { GenerationReading, SolarPlant } from "../../types/solar";
 
 /** Valores digitados no formulário de instalação (sempre texto). */
 export interface PlantFormValues {
+  /** Nome digitado. */
   name: string;
+  /** Potência digitada, em kWp. */
   powerKwp: string;
+  /** Latitude digitada. */
   latitude: string;
+  /** Longitude digitada. */
   longitude: string;
 }
 
 /** Valores digitados no formulário de leitura (sempre texto). */
 export interface ReadingFormValues {
+  /** ID da instalação selecionada. */
   plantId: string;
+  /** Data no formato `AAAA-MM-DD`. */
   readingDate: string;
+  /** Energia digitada, em kWh. */
   energyKwh: string;
+  /** Observações digitadas. */
   notes: string;
 }
 
@@ -43,20 +51,31 @@ export const EMPTY_READING_FORM: ReadingFormValues = {
 
 /** Resultado da validação de uma instalação. */
 export interface PlantValidation {
+  /** Nome com 1 a 100 caracteres. */
   isNameValid: boolean;
+  /** Potência maior que zero. */
   isPowerValid: boolean;
+  /** Latitude entre -90 e 90. */
   isLatitudeValid: boolean;
+  /** Longitude entre -180 e 180. */
   isLongitudeValid: boolean;
+  /** Todos os campos são válidos. */
   isFormValid: boolean;
 }
 
 /** Resultado da validação de uma leitura. */
 export interface ReadingValidation {
+  /** A instalação existe. */
   isPlantIdValid: boolean;
+  /** Já há leitura da instalação nesta data. */
   hasDuplicateDate: boolean;
+  /** Data preenchida e não repetida. */
   isDateValid: boolean;
+  /** Energia não negativa. */
   isEnergyValid: boolean;
+  /** Observações com até 500 caracteres. */
   isNotesValid: boolean;
+  /** Todos os campos são válidos. */
   isFormValid: boolean;
 }
 
@@ -97,7 +116,7 @@ export function validatePlantFields(values: PlantFormValues): PlantValidation {
 }
 
 /**
- * Valida os campos de uma leitura, inclusive a unicidade por usina e dia.
+ * Valida os campos de uma leitura, inclusive a unicidade por instalação e dia.
  *
  * @param values - Valores do formulário.
  * @param plants - Instalações existentes.

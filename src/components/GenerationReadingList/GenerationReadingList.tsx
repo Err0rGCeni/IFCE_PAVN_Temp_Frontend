@@ -2,7 +2,7 @@
 /**
  * Lista de leituras de geração de uma instalação solar.
  *
- * @module GenerationReadingList
+ * @packageDocumentation
  */
 
 import type { ReactElement } from "react";

@@ -2,7 +2,7 @@
 /**
  * Página sobre a aplicação.
  *
- * @module pages/About
+ * @packageDocumentation
  */
 
 import type { ReactElement } from "react";

@@ -2,7 +2,7 @@
 /**
  * Campos de formulário de uma instalação solar.
  *
- * @module SolarCRUD/PlantFields
+ * @packageDocumentation
  */
 
 import type { ReactElement } from "react";
@@ -13,7 +13,9 @@ import styles from "./SolarCRUD.module.css";
 
 /** Propriedades de {@link PlantFields}. */
 interface PlantFieldsProps {
+  /** Valores atuais dos campos. */
   values: PlantFormValues;
+  /** Chamado com os novos valores a cada alteração. */
   onChange: (values: PlantFormValues) => void;
 }
 

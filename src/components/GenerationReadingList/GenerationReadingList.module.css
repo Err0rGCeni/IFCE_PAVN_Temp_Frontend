@@ -1,4 +1,14 @@
-/* frontend/src/components/GenerationReadingList/GenerationReadingList.module.css */
+/**
+ * @file components/GenerationReadingList/GenerationReadingList.module.css
+ * Lista rolável de leituras.
+ *
+ * Usada dentro do cartão da instalação.
+ */
+
+/**
+ * @section Lista
+ * Altura limitada, com sombras que indicam conteúdo oculto.
+ */
 .list {
   list-style: none;
   margin: 0;
@@ -31,6 +41,10 @@
   background-attachment: local, local, scroll, scroll;
 }
 
+/**
+ * @section Item
+ * Data, energia e observações.
+ */
 .item {
   background: var(--surface);
   padding: 0.625rem 0.75rem;
@@ -60,6 +74,10 @@
   overflow-wrap: anywhere;
 }
 
+/**
+ * @section Lista vazia
+ * Aviso quando não há leituras.
+ */
 .empty {
   margin: 0;
   padding: 0.75rem;
@@ -70,6 +88,10 @@
   opacity: 0.75;
 }
 
+/**
+ * @section Telas estreitas
+ * Ajustes para larguras de até 424px.
+ */
 @media (max-width: 424px) {
   .list {
     max-height: 180px;

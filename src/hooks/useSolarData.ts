@@ -2,7 +2,7 @@
 /**
  * Estado das instalações e leituras, sincronizado com a API.
  *
- * @module hooks/useSolarData
+ * @packageDocumentation
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -31,26 +31,43 @@ import type {
 
 /** Aviso sobre a última operação. */
 export interface Feedback {
+  /** Tipo do aviso. */
   kind: "success" | "error";
+  /** Texto exibido ao usuário. */
   message: string;
 }
 
-/** Retorno do hook {@link useSolarData}. */
+/**
+ * Retorno do hook {@link useSolarData}.
+ *
+ * @remarks
+ * As ações de criação, atualização e exclusão resolvem `true` em caso de
+ * sucesso e nunca lançam exceção.
+ */
 export interface UseSolarDataResult {
+  /** Instalações carregadas da API. */
   plants: SolarPlant[];
+  /** Leituras carregadas da API. */
   readings: GenerationReading[];
   /** `true` durante a primeira carga ou uma nova tentativa. */
   isLoading: boolean;
   /** Falha ao carregar as listas; `null` se deu certo. */
   loadError: string | null;
+  /** Aviso da última operação; `null` se não houver. */
   feedback: Feedback | null;
+  /** Carrega as listas novamente, exibindo o estado de carregamento. */
   reload: () => Promise<void>;
-  /** Cada ação resolve `true` em caso de sucesso e nunca lança. */
+  /** Cadastra uma instalação. */
   createPlant: (data: SolarPlantCreate) => Promise<boolean>;
+  /** Atualiza uma instalação. */
   updatePlant: (id: number, data: SolarPlantUpdate) => Promise<boolean>;
+  /** Exclui uma instalação e suas leituras. */
   deletePlant: (id: number) => Promise<boolean>;
+  /** Registra uma leitura. */
   createReading: (data: GenerationReadingCreate) => Promise<boolean>;
+  /** Atualiza uma leitura. */
   updateReading: (id: number, data: GenerationReadingUpdate) => Promise<boolean>;
+  /** Exclui uma leitura. */
   deleteReading: (id: number) => Promise<boolean>;
 }
 

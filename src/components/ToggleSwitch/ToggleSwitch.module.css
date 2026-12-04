@@ -1,5 +1,14 @@
-/* frontend/src/components/ToggleSwitch.module.css */
+/**
+ * @file components/ToggleSwitch/ToggleSwitch.module.css
+ * Interruptor de tema.
+ *
+ * O checkbox nativo controla o visual por meio do combinador `+`.
+ */
 
+/**
+ * @section Contêiner
+ * Rótulo clicável.
+ */
 .container {
   display: inline-flex;
   flex-direction: column;
@@ -9,12 +18,19 @@
   user-select: none;
 }
 
-/* Esconde o checkbox nativo, mas o mantém acessível por teclado. */
+/**
+ * @section Checkbox
+ * Escondido visualmente, mas acessível por teclado.
+ */
 .input {
   position: absolute;
   opacity: 0;
 }
 
+/**
+ * @section Trilho e botão
+ * `.thumb::before` desenha o ícone do tema claro.
+ */
 .track {
   display: flex;
   align-items: center;
@@ -50,6 +66,10 @@
   transition: transform 0.25s ease, background-color 0.25s ease;
 }
 
+/**
+ * @section Ligado
+ * Desloca o botão e troca o ícone para o do tema escuro.
+ */
 .input:checked + .track {
   background: #555;
 }
@@ -66,6 +86,10 @@
   transform: rotate(360deg);
 }
 
+/**
+ * @section Foco
+ * Contorno para navegação por teclado.
+ */
 .input:focus-visible + .track {
   outline: 2px solid #2563eb;
   outline-offset: 2px;
