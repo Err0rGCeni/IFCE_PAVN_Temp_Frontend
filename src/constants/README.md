@@ -16,6 +16,9 @@ MESSAGES.radiation.title;           // texto fixo
 MESSAGES.radiation.periodOption(7); // texto com parâmetro
 ```
 
+> [!NOTE]
+> A centralização é parcial: alguns componentes ainda têm textos escritos diretamente no código.
+
 **`as const`:** torna o objeto somente leitura para o TypeScript e preserva o valor literal de cada texto.
 
 ## Links
@@ -23,3 +26,4 @@ MESSAGES.radiation.periodOption(7); // texto com parâmetro
 - [Componentes](../components/README.md)
 - [Hooks](../hooks/README.md)
 - [Serviços](../services/README.md)
+- [Voltar para src/](../README.md)

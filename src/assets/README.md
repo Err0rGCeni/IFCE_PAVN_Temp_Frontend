@@ -9,18 +9,19 @@ aliases:
 
 # assets/
 
-Ícones SVG importados pelo código.
+Ícones SVG usados pelos estilos.
 
 | Arquivo | Usado em |
 | :--- | :--- |
-| `api_symbol.svg` | `ApiStatus` |
-| `light_mode_symbol.svg` | `ToggleSwitch` (tema claro) |
-| `dark_mode_symbol.svg` | `ToggleSwitch` (tema escuro) |
+| `api_symbol.svg` | `ApiStatus.module.css` |
+| `light_mode_symbol.svg` | `ToggleSwitch.module.css` (tema claro) |
+| `dark_mode_symbol.svg` | `ToggleSwitch.module.css` (tema escuro) |
 
-**Máscara CSS:** o SVG serve apenas de recorte (`mask`); a cor vem do `background-color`, o que permite trocá-la conforme o tema.
+**Máscara CSS:** o SVG serve de recorte (`mask`); a cor vem do `background-color`, o que permite trocá-la.
 
-**`assets/` ou `public/`:** arquivos de `assets/` são processados pelo Vite; os de `public/` (como o `favicon.svg`) são copiados sem alteração.
+**`assets/` ou `public/`:** arquivos de `assets/` são processados pelo Vite; os de `public/` são copiados sem alteração.
 
 ## Links
 
 - [Componentes](../components/README.md)
+- [Voltar para src/](../README.md)

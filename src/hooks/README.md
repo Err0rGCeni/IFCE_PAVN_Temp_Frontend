@@ -22,10 +22,13 @@ Lógica com estado reutilizável. Por convenção, os nomes começam com `use`.
 ## Conceitos
 
 - **`useEffect`:** sincroniza o componente com algo externo (DOM, temporizador, rede). A função retornada faz a limpeza.
-- **Resposta atrasada:** `useSolarRadiation` ignora o resultado de uma consulta que já foi substituída por outra.
+- **Recarga após alteração:** `useSolarData` busca as listas de novo, para a tela refletir o banco.
+- **Resposta atrasada:** `useSolarRadiation` ignora o resultado de uma consulta já substituída.
+- **Estado derivado:** o "carregando" da radiação é calculado, comparando a consulta atual com a última resposta.
 
 ## Links
 
 - [Serviços](../services/README.md)
 - [Tipos](../types/README.md)
 - [Constantes](../constants/README.md)
+- [Voltar para src/](../README.md)

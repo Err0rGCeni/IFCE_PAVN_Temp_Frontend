@@ -20,3 +20,4 @@ Funções auxiliares. Em `format.ts`, `formatDate("2026-12-01")` retorna `"01/12
 ## Links
 
 - [Componentes](../components/README.md)
+- [Voltar para src/](../README.md)

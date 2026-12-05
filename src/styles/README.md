@@ -9,7 +9,7 @@ aliases:
 
 # styles/
 
-Estilos globais, em `global.css`. Os estilos de cada componente ficam em seus próprios arquivos `*.module.css`.
+Estilos globais, em `global.css`. Os de cada componente ficam em arquivos `*.module.css`.
 
 | Seção | Função |
 | :--- | :--- |
@@ -20,9 +20,11 @@ Estilos globais, em `global.css`. Os estilos de cada componente ficam em seus pr
 ## Conceitos
 
 - **Variáveis CSS:** o valor é definido uma vez e lido com `var(--text)`. O atributo `data-theme="dark"` no `<html>` troca as cores.
-- **Flexbox e largura:** com `align-items: center` no `body`, um filho sem largura definida encolhe até o tamanho do conteúdo. Por isso o `#root` usa `width: 100%`.
+- **Flexbox e largura:** com `align-items: center` no `body`, um filho sem largura definida encolhe até o conteúdo. Por isso o `#root` usa `width: 100%`.
+- **Telas estreitas:** os módulos usam `@media` para se adaptar.
 
 ## Links
 
 - [Componentes](../components/README.md)
 - [Hooks](../hooks/README.md)
+- [Voltar para src/](../README.md)
