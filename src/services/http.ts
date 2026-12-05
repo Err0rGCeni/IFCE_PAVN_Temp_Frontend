@@ -46,6 +46,8 @@ export interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   /** Objeto enviado como JSON. */
   body?: object;
+  /** Tempo limite em milissegundos. */
+  timeoutMs?: number;
 }
 
 /** Item da lista de erros de validação (422) do FastAPI. */
@@ -93,7 +95,7 @@ async function readErrorMessage(response: Response): Promise<string> {
  */
 export async function request<T>(
   path: string,
-  { method = "GET", body }: RequestOptions = {},
+  { method = "GET", body, timeoutMs = REQUEST_TIMEOUT_MS }: RequestOptions = {},
 ): Promise<T> {
   let response: Response;
   try {
@@ -101,7 +103,7 @@ export async function request<T>(
       method,
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
     throw new ApiError(0, MESSAGES.errors.network);

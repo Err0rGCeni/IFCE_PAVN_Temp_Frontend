@@ -19,3 +19,14 @@ export function formatDate(isoDate: string): string {
   const [year, month, day] = isoDate.split("-");
   return `${day}/${month}/${year}`;
 }
+
+/**
+ * Formata um número no padrão brasileiro, com até 2 casas decimais.
+ *
+ * @param value - Número a exibir.
+ * @returns Texto como `310,5`.
+
+export function formatNumber(value: number): string {
+  return value.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+}
+*/

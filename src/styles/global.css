@@ -48,3 +48,13 @@ body {
   color: var(--text);
   transition: background 0.2s, color 0.2s;
 }
+
+/**
+ * @section Raiz
+ * Ocupa a largura disponível; o limite de 1440px fica em `.app`.
+ */
+#root {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}

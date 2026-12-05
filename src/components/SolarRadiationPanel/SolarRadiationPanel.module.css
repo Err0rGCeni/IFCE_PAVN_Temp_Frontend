@@ -1,0 +1,95 @@
+/**
+ * @file components/SolarRadiationPanel/SolarRadiationPanel.module.css
+ * Painel de radiação solar.
+ *
+ * Usado por `SolarRadiationPanel.tsx`.
+ */
+
+/**
+ * @section Painel
+ * Contêiner e título.
+ */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+/**
+ * @section Filtros
+ * Instalação e período.
+ */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  max-width: 100%;
+}
+
+.control select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.625rem;
+  font: inherit;
+}
+
+/**
+ * @section Tabela
+ * Rola na horizontal em telas estreitas.
+ */
+.tableWrapper {
+  max-height: 320px;
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+/**
+ * @section Mensagens
+ * Avisos e erros.
+ */
+.message {
+  margin: 0;
+  font-size: 0.8125rem;
+  opacity: 0.75;
+}
+
+.error {
+  margin: 0 0 0.5rem;
+  color: var(--danger);
+  font-weight: 600;
+}

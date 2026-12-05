@@ -161,4 +161,22 @@ export const MESSAGES = {
     network: "Não foi possível conectar à API",
     apiStatus: (status: number) => `Erro ${status} na API`,
   },
+
+  radiation: {
+    title: "Radiação Solar",
+    plantLabel: "Instalação",
+    periodLabel: "Período",
+    periodOption: (days: number) => `Últimos ${days} dias e hoje`,
+    loading: "Consultando a Open-Meteo...",
+    retry: "Tentar novamente",
+    noPlants: "Cadastre uma instalação para consultar a radiação.",
+    noValue: "—",
+    footnote: "O valor de hoje é uma previsão. “—” indica que não há dado.",
+    columns: {
+      day: "Data",
+      radiation: "Radiação (kWh/m²)",
+      sunshine: "Sol (h)",
+      energy: "Geração (kWh)",
+    },
+  },
 } as const;

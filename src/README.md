@@ -38,4 +38,5 @@ flowchart TD
 - [Tipos](./types/README.md)
 - [Utilitários](./utils/README.md)
 - [Estilos](./styles/README.md)
-- [Voltar para frontend/](../README.md)
+- [Constantes](./constants/README.md)
+- [Recursos](./assets/README.md)
