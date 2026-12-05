@@ -1,6 +1,6 @@
 // frontend/src/pages/Home/Home.tsx
 /**
- * Página inicial: painel CRUD, instalações, radiação solar e área de gráficos.
+ * Página inicial: painel CRUD e instalações.
  *
  * @packageDocumentation
  */
@@ -9,7 +9,6 @@ import type { ReactElement } from "react";
 
 import { SolarCRUD } from "../../components/SolarCRUD";
 import { SolarPlantCard } from "../../components/SolarPlantCard";
-import { SolarRadiationPanel } from "../../components/SolarRadiationPanel";
 import { useSolarData } from "../../hooks/useSolarData";
 import styles from "./Home.module.css";
 
@@ -71,12 +70,6 @@ export function Home(): ReactElement {
             />
           ))}
         </div>
-      </section>
-
-      <SolarRadiationPanel plants={plants} readings={readings} />
-
-      <section className={styles.chartsPlaceholder} aria-label="Gráficos">
-        TODO
       </section>
     </div>
   );

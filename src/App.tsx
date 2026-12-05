@@ -10,17 +10,19 @@ import { useState, type ReactElement } from "react";
 import { ApiStatus } from "./components/ApiStatus";
 import { ToggleSwitch } from "./components/ToggleSwitch";
 import { useTheme } from "./hooks/useTheme";
-import { About } from "./pages/About";
 import { Home } from "./pages/Home";
+import { Analysis } from "./pages/Analysis";
+import { About } from "./pages/About";
 
 import styles from "./App.module.css";
 
 /** Páginas disponíveis na navegação. */
-type Page = "home" | "about";
+type Page = "home" | "analysis" | "about";
 
 /** Itens do menu, na ordem de exibição. */
 const NAV_ITEMS: ReadonlyArray<{ page: Page; label: string }> = [
   { page: "home", label: "Início" },
+  { page: "analysis", label: "Análise" },
   { page: "about", label: "Sobre" },
 ];
 
@@ -60,6 +62,7 @@ function App(): ReactElement {
 
       <main className={styles.main}>
         {currentPage === "home" && <Home />}
+        {currentPage === "analysis" && <Analysis />}
         {currentPage === "about" && <About />}
       </main>
     </div>

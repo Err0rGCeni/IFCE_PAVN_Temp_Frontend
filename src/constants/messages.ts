@@ -31,8 +31,15 @@ export const MESSAGES = {
     retry: "Tentar novamente",
     plantsSectionTitle: "Instalações Solares",
     emptyPlants: "Nenhuma instalação cadastrada.",
-    chartsAriaLabel: "Gráficos",
-    chartsPlaceholder: "TODO",
+  },
+
+  analysis: {
+    chart: {
+      title: "Geração e radiação por dia",
+      energy: "Geração (kWh)",
+      radiation: "Radiação (kWh/m²)",
+    },
+    mapTitle: (name: string) => `Localização: ${name}`,
   },
 
   about: {
@@ -179,4 +186,5 @@ export const MESSAGES = {
       energy: "Geração (kWh)",
     },
   },
+  
 } as const;

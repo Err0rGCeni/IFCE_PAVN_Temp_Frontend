@@ -50,22 +50,6 @@
 }
 
 /**
- * @section Gráfico
- * Espaço reservado até a implementação.
- */
-.chartsPlaceholder {
-  min-height: 240px;
-  border: 2px dashed currentColor;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  opacity: 0.7;
-}
-
-/**
  * @section Telas estreitas
  * Ajustes para larguras de até 424px.
  */
@@ -82,10 +66,5 @@
   .plantsGrid {
     grid-template-columns: 1fr;
     gap: 0.875rem;
-  }
-
-  .chartsPlaceholder {
-    min-height: 160px;
-    padding: 1rem;
   }
 }
