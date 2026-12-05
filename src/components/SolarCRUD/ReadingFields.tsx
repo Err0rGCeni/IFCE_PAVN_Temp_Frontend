@@ -8,6 +8,7 @@
 import type { ReactElement } from "react";
 
 import type { GenerationReading, SolarPlant } from "../../types/solar";
+import { MESSAGES } from "../../constants/messages";
 import { getHintClass } from "./hints";
 import { validateReadingFields, type ReadingFormValues } from "./validation";
 import styles from "./SolarCRUD.module.css";
@@ -54,7 +55,7 @@ export function ReadingFields({
   return (
     <>
       <label className={styles.field}>
-        <span>Instalação</span>
+        <span>{MESSAGES.readingFields.plant.label}</span>
         <select
           required
           disabled={isPlantLocked}
@@ -62,7 +63,7 @@ export function ReadingFields({
           onChange={(event) => setField("plantId", event.target.value)}
         >
           <option value="" disabled>
-            Selecione uma usina...
+            {MESSAGES.readingFields.plant.placeholder}
           </option>
           {plants.map((plant) => (
             <option key={plant.id} value={plant.id}>
@@ -72,15 +73,15 @@ export function ReadingFields({
         </select>
         <span className={getHintClass(values.plantId, validation.isPlantIdValid)}>
           {isPlantLocked
-            ? "A instalação de uma leitura não pode ser alterada"
+            ? MESSAGES.readingFields.plant.hintLocked
             : validation.isPlantIdValid
-              ? "Instalação selecionada"
-              : "Selecione uma instalação"}
+              ? MESSAGES.readingFields.plant.hintSelected
+              : MESSAGES.readingFields.plant.hintRequired}
         </span>
       </label>
 
       <label className={styles.field}>
-        <span>Data da Leitura</span>
+        <span>{MESSAGES.readingFields.readingDate.label}</span>
         <input
           type="date"
           required
@@ -89,13 +90,13 @@ export function ReadingFields({
         />
         <span className={getHintClass(values.readingDate, validation.isDateValid)}>
           {validation.hasDuplicateDate
-            ? "Já existe leitura para esta usina nesta data"
-            : "Máximo de 1 leitura por usina/dia"}
+            ? MESSAGES.readingFields.readingDate.hintDuplicate
+            : MESSAGES.readingFields.readingDate.hintDefault}
         </span>
       </label>
 
       <label className={styles.field}>
-        <span>Energia Gerada (kWh)</span>
+        <span>{MESSAGES.readingFields.energyKwh.label}</span>
         <input
           type="number"
           step="any"
@@ -103,24 +104,24 @@ export function ReadingFields({
           required
           value={values.energyKwh}
           onChange={(event) => setField("energyKwh", event.target.value)}
-          placeholder="Ex: 310.5"
+          placeholder={MESSAGES.readingFields.energyKwh.placeholder}
         />
         <span className={getHintClass(values.energyKwh, validation.isEnergyValid)}>
-          Valor mínimo: 0 kWh
+          {MESSAGES.readingFields.energyKwh.hint}
         </span>
       </label>
 
       <label className={styles.field}>
-        <span>Observações</span>
+        <span>{MESSAGES.readingFields.notes.label}</span>
         <input
           type="text"
           maxLength={500}
           value={values.notes}
           onChange={(event) => setField("notes", event.target.value)}
-          placeholder="Opcional (até 500 caracteres)"
+          placeholder={MESSAGES.readingFields.notes.placeholder}
         />
         <span className={getHintClass(values.notes, validation.isNotesValid)}>
-          Opcional — máximo de 500 caracteres ({values.notes.length}/500)
+          {MESSAGES.readingFields.notes.hint(values.notes.trim().length, 500)}
         </span>
       </label>
     </>

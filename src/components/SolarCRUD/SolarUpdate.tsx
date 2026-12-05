@@ -7,6 +7,7 @@
 
 import { useState, type ReactElement, type SubmitEvent } from "react";
 
+import { MESSAGES } from "../../constants/messages";
 import type {
   EntityType,
   GenerationReading,
@@ -110,21 +111,21 @@ export function SolarUpdate({
     <form className={styles.form} onSubmit={handleSubmit}>
       <div className={styles.fieldsGrid}>
         <label className={styles.field}>
-          <span>ID {entity === "plant" ? "da Instalação" : "da Leitura"}</span>
+          <span>{entity === "plant" ? MESSAGES.crud.idLookup.labelPlant : MESSAGES.crud.idLookup.labelReading}</span>
           <input
             type="number"
             required
             min={1}
             value={targetId}
             onChange={(event) => handleIdChange(event.target.value)}
-            placeholder="Ex: 1"
+            placeholder={MESSAGES.crud.idLookup.placeholder}
           />
           <span className={getHintClass(targetId, isIdValid)}>
             {targetId === ""
-              ? "Informe um ID existente"
+              ? MESSAGES.crud.idLookup.hintEmpty
               : isIdValid
-                ? "Registro encontrado"
-                : "ID não encontrado"}
+                ? MESSAGES.crud.idLookup.hintFound
+                : MESSAGES.crud.idLookup.hintNotFound}
           </span>
         </label>
 
@@ -144,7 +145,7 @@ export function SolarUpdate({
 
       <div className={styles.actions}>
         <button type="submit" className={styles.submitButton} disabled={!isFormValid || isSubmitting}>
-          {isSubmitting ? "Atualizando..." : "Atualizar Registro"}
+          {isSubmitting ? MESSAGES.crud.buttons.updating : MESSAGES.crud.buttons.update}
         </button>
       </div>
     </form>

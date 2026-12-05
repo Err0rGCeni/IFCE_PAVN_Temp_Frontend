@@ -11,6 +11,7 @@ import { getGenerationReading } from "../../services/generationReadings";
 import { getErrorMessage } from "../../services/http";
 import { getSolarPlant } from "../../services/solarPlants";
 import type { EntityType, GenerationReading, SolarPlant } from "../../types/solar";
+import { MESSAGES } from "../../constants/messages";
 import { formatDate } from "../../utils/format";
 import styles from "./SolarCRUD.module.css";
 
@@ -60,14 +61,14 @@ export function SolarRead({ entity }: SolarReadProps): ReactElement {
     <div className={styles.wrapper}>
       <form className={styles.inlineForm} onSubmit={handleSubmit}>
         <label className={styles.inlineField}>
-          <span>Consultar ID {entity === "plant" ? "da Instalação" : "da Leitura"}</span>
+          <span>{entity === "plant" ? MESSAGES.crud.idLookup.searchLabelPlant : MESSAGES.crud.idLookup.searchLabelReading}</span>
           <input
             type="number"
             required
             min={1}
             value={searchId}
             onChange={(event) => setSearchId(event.target.value)}
-            placeholder="Ex: 1"
+            placeholder={MESSAGES.crud.idLookup.placeholder}
           />
         </label>
 
@@ -76,7 +77,7 @@ export function SolarRead({ entity }: SolarReadProps): ReactElement {
           className={styles.submitButton}
           disabled={result.kind === "loading"}
         >
-          Buscar
+          {MESSAGES.crud.buttons.search}
         </button>
       </form>
 

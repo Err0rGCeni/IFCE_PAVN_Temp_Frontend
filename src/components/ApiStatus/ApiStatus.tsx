@@ -7,17 +7,10 @@
 
 import type { ReactElement } from "react";
 
+import { MESSAGES } from "../../constants/messages";
 import { useApiHealth } from "../../hooks/useApiHealth";
-import type { ApiStatus as ApiStatusValue } from "../../types/health";
 
 import styles from "./ApiStatus.module.css";
-
-/** Texto exibido para cada estado. */
-const STATUS_LABELS: Record<ApiStatusValue, string> = {
-  checking: "Verificando API...",
-  online: "API online",
-  offline: "API offline",
-};
 
 /**
  * Mostra um ponto colorido e um texto com o estado da API.
@@ -40,7 +33,7 @@ export function ApiStatus(): ReactElement {
   return (
     <div className={styles.container} role="status" aria-live="polite">
       <span className={styles.dot} data-status={status} aria-hidden="true" />
-      <span>{STATUS_LABELS[status]}</span>
+      <span>{MESSAGES.apiStatus[status]}</span>
     </div>
   );
 }

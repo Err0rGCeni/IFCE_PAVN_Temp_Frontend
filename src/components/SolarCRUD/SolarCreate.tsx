@@ -14,6 +14,7 @@ import type {
   SolarPlant,
   SolarPlantCreate,
 } from "../../types/solar";
+import { MESSAGES } from "../../constants/messages";
 import { toPlantPayload, toReadingPayload } from "./converters";
 import { PlantFields } from "./PlantFields";
 import { ReadingFields } from "./ReadingFields";
@@ -95,7 +96,7 @@ export function SolarCreate({
 
       <div className={styles.actions}>
         <button type="submit" className={styles.submitButton} disabled={!isFormValid || isSubmitting}>
-          {isSubmitting ? "Salvando..." : "Salvar Registro"}
+          {isSubmitting ? MESSAGES.crud.buttons.saving : MESSAGES.crud.buttons.save}
         </button>
       </div>
     </form>

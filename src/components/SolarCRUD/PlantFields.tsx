@@ -7,6 +7,7 @@
 
 import type { ReactElement } from "react";
 
+import { MESSAGES } from "../../constants/messages";
 import { getHintClass } from "./hints";
 import { validatePlantFields, type PlantFormValues } from "./validation";
 import styles from "./SolarCRUD.module.css";
@@ -33,22 +34,22 @@ export function PlantFields({ values, onChange }: PlantFieldsProps): ReactElemen
   return (
     <>
       <label className={styles.field}>
-        <span>Nome</span>
+        <span>{MESSAGES.plantFields.name.label}</span>
         <input
           type="text"
           required
           maxLength={100}
           value={values.name}
           onChange={(event) => setField("name", event.target.value)}
-          placeholder="Ex: Telhado do bloco C"
+          placeholder={MESSAGES.plantFields.name.placeholder}
         />
         <span className={getHintClass(values.name, validation.isNameValid)}>
-          Máximo de 100 caracteres ({values.name.trim().length}/100)
+          {MESSAGES.plantFields.name.hint(values.name.trim().length, 100)}
         </span>
       </label>
 
       <label className={styles.field}>
-        <span>Potência (kWp)</span>
+        <span>{MESSAGES.plantFields.powerKwp.label}</span>
         <input
           type="number"
           step="any"
@@ -56,15 +57,15 @@ export function PlantFields({ values, onChange }: PlantFieldsProps): ReactElemen
           required
           value={values.powerKwp}
           onChange={(event) => setField("powerKwp", event.target.value)}
-          placeholder="Ex: 85.5"
+          placeholder={MESSAGES.plantFields.powerKwp.placeholder}
         />
         <span className={getHintClass(values.powerKwp, validation.isPowerValid)}>
-          Deve ser maior que zero
+          {MESSAGES.plantFields.powerKwp.hint}
         </span>
       </label>
 
       <label className={styles.field}>
-        <span>Latitude</span>
+        <span>{MESSAGES.plantFields.latitude.label}</span>
         <input
           type="number"
           step="any"
@@ -73,15 +74,15 @@ export function PlantFields({ values, onChange }: PlantFieldsProps): ReactElemen
           required
           value={values.latitude}
           onChange={(event) => setField("latitude", event.target.value)}
-          placeholder="Ex: -3.7609842"
+          placeholder={MESSAGES.plantFields.latitude.placeholder}
         />
         <span className={getHintClass(values.latitude, validation.isLatitudeValid)}>
-          Valores entre -90 e 90
+          {MESSAGES.plantFields.latitude.hint}
         </span>
       </label>
 
       <label className={styles.field}>
-        <span>Longitude</span>
+        <span>{MESSAGES.plantFields.longitude.label}</span>
         <input
           type="number"
           step="any"
@@ -90,10 +91,10 @@ export function PlantFields({ values, onChange }: PlantFieldsProps): ReactElemen
           required
           value={values.longitude}
           onChange={(event) => setField("longitude", event.target.value)}
-          placeholder="Ex: -38.529663"
+          placeholder={MESSAGES.plantFields.longitude.placeholder}
         />
         <span className={getHintClass(values.longitude, validation.isLongitudeValid)}>
-          Valores entre -180 e 180
+          {MESSAGES.plantFields.longitude.hint}
         </span>
       </label>
     </>

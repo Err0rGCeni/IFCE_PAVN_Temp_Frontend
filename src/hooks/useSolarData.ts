@@ -7,6 +7,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { MESSAGES } from "../constants/messages";
+
 import {
   createGenerationReading,
   deleteGenerationReading,
@@ -136,14 +138,14 @@ export function useSolarData(): UseSolarDataResult {
     loadError,
     feedback,
     reload,
-    createPlant: (data) => mutate(() => createSolarPlant(data), "Instalação cadastrada."),
+    createPlant: (data) => mutate(() => createSolarPlant(data), MESSAGES.feedback.plantCreated),
     updatePlant: (id, data) =>
-      mutate(() => updateSolarPlant(id, data), "Instalação atualizada."),
-    deletePlant: (id) => mutate(() => deleteSolarPlant(id), "Instalação excluída."),
+      mutate(() => updateSolarPlant(id, data), MESSAGES.feedback.plantUpdated),
+    deletePlant: (id) => mutate(() => deleteSolarPlant(id), MESSAGES.feedback.plantDeleted),
     createReading: (data) =>
-      mutate(() => createGenerationReading(data), "Leitura registrada."),
+      mutate(() => createGenerationReading(data), MESSAGES.feedback.readingCreated),
     updateReading: (id, data) =>
-      mutate(() => updateGenerationReading(id, data), "Leitura atualizada."),
-    deleteReading: (id) => mutate(() => deleteGenerationReading(id), "Leitura excluída."),
+      mutate(() => updateGenerationReading(id, data), MESSAGES.feedback.readingUpdated),
+    deleteReading: (id) => mutate(() => deleteGenerationReading(id), MESSAGES.feedback.readingDeleted),
   };
 }

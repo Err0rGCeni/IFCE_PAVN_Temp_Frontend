@@ -5,6 +5,7 @@
  * @packageDocumentation
  */
 
+import { MESSAGES } from "../constants/messages";
 import { API_URL } from "./api";
 
 /** Tempo máximo de espera por resposta, em milissegundos. */
@@ -33,7 +34,7 @@ export class ApiError extends Error {
  * @returns Uma mensagem para exibir ao usuário.
  */
 export function getErrorMessage(error: unknown): string {
-  return error instanceof ApiError ? error.message : "Erro inesperado";
+  return error instanceof ApiError ? error.message : MESSAGES.errors.unexpected;
 }
 
 /** Opções aceitas por {@link request}. */
@@ -74,7 +75,7 @@ async function readErrorMessage(response: Response): Promise<string> {
   } catch {
     // Corpo vazio ou não JSON: usa a mensagem genérica.
   }
-  return `Erro ${response.status} na API`;
+  return MESSAGES.errors.apiStatus(response.status);
 }
 
 /**
@@ -103,7 +104,7 @@ export async function request<T>(
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch {
-    throw new ApiError(0, "Não foi possível conectar à API");
+    throw new ApiError(0, MESSAGES.errors.network);
   }
 
   if (!response.ok) {

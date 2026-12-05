@@ -16,6 +16,7 @@ import type {
   SolarPlantCreate,
   SolarPlantUpdate,
 } from "../../types/solar";
+import { MESSAGES } from "../../constants/messages";
 import { SolarCreate } from "./SolarCreate";
 import { SolarDelete } from "./SolarDelete";
 import { SolarRead } from "./SolarRead";
@@ -86,12 +87,12 @@ export function SolarCRUD({
   const formKey = `${operation}-${entity}`;
 
   return (
-    <section className={styles.crud} aria-label="Gerenciamento CRUD Solar">
+    <section className={styles.crud} aria-label={MESSAGES.crud.panelAriaLabel}>
       <header className={styles.header}>
-        <h2 className={styles.title}>Gerenciar Registros</h2>
+        <h2 className={styles.title}>{MESSAGES.crud.title}</h2>
 
         <div className={styles.controls}>
-          <div className={styles.tabGroup} role="group" aria-label="Entidade">
+          <div className={styles.tabGroup} role="group" aria-label={MESSAGES.crud.entityGroupAriaLabel}>
             {ENTITIES.map(({ value, label }) => (
               <button
                 key={value}
@@ -105,7 +106,7 @@ export function SolarCRUD({
             ))}
           </div>
 
-          <div className={styles.tabGroup} role="group" aria-label="Operação CRUD">
+          <div className={styles.tabGroup} role="group" aria-label={MESSAGES.crud.operationGroupAriaLabel}>
             {OPERATIONS.map(({ value, label }) => (
               <button
                 key={value}

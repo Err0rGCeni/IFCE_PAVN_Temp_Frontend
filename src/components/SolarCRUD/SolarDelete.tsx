@@ -8,6 +8,7 @@
 import { useState, type ReactElement, type SubmitEvent } from "react";
 
 import type { EntityType, GenerationReading, SolarPlant } from "../../types/solar";
+import { MESSAGES } from "../../constants/messages";
 import { getHintClass } from "./hints";
 import styles from "./SolarCRUD.module.css";
 
@@ -53,8 +54,8 @@ export function SolarDelete({
 
     const message =
       entity === "plant"
-        ? `Excluir a instalação #${id} e todas as suas leituras?`
-        : `Excluir a leitura #${id}?`;
+        ? MESSAGES.crud.confirmDelete.plant(id)
+        : MESSAGES.crud.confirmDelete.reading(id);
     if (!window.confirm(message)) return;
 
     setIsSubmitting(true);
@@ -66,7 +67,7 @@ export function SolarDelete({
   return (
     <form className={styles.inlineForm} onSubmit={handleSubmit}>
       <label className={styles.inlineField}>
-        <span>ID {entity === "plant" ? "da Instalação" : "da Leitura"}</span>
+        <span>ID {entity === "plant" ? `da ${MESSAGES.crud.entities.plant}` : `da ${MESSAGES.crud.entities.reading}`}</span>
         <input
           type="number"
           required
@@ -76,12 +77,12 @@ export function SolarDelete({
           placeholder="Ex: 1"
         />
         <span className={getHintClass(targetId, isIdValid)}>
-          {targetId !== "" && !isIdValid ? "ID não encontrado" : "Informe um ID existente"}
+          {targetId !== "" && !isIdValid ? MESSAGES.crud.idLookup.hintNotFound : MESSAGES.crud.idLookup.hintEmpty}
         </span>
       </label>
 
       <button type="submit" className={styles.submitDanger} disabled={!isIdValid || isSubmitting}>
-        {isSubmitting ? "Excluindo..." : "Excluir Registro"}
+        {isSubmitting ? MESSAGES.crud.buttons.deleting : MESSAGES.crud.buttons.delete}
       </button>
     </form>
   );
